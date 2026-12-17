@@ -111,17 +111,20 @@ jobs:
           echo "years=$Y" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", restore-keys: "entsoe-raw-" }
-      - name: Use uploaded data (release "data", file co2-data.zip) if nothing is cached yet
+      - name: Use uploaded data (release "data", file co2-data*.zip)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(ls -A data/raw 2>/dev/null)" ]; then
-            if gh release download data --pattern "co2-data*.zip" --dir /tmp/bundle 2>/dev/null; then
-              for f in /tmp/bundle/co2-data*.zip; do unzip -q -o "$f" -d data; done
-              echo "Unpacked $(find data/raw -type f | wc -l) uploaded files"
-            else
-              echo "No uploaded data found: everything is downloaded from ENTSO-E"
-            fi
+          mkdir -p data/raw /tmp/bundle
+          echo "Files already here (from the cache of earlier runs): $(find data/raw -type f | wc -l)"
+          if gh release download data --repo "$GITHUB_REPOSITORY" --pattern "co2-data*.zip" --dir /tmp/bundle --clobber; then
+            ls -lh /tmp/bundle
+            # -n: keep files that are already here (newer downloads), add everything else from the upload
+            for f in /tmp/bundle/co2-data*.zip; do unzip -q -n "$f" -d data; done
+            echo "Files after unpacking the upload: $(find data/raw -type f | wc -l)"
+          else
+            echo "::warning::No published release with the tag 'data' and a file co2-data*.zip was found (message above). Releases in this repository:"
+            gh release list --repo "$GITHUB_REPOSITORY" || true
           fi
       - name: Download missing data (token from the repository secret)
         env:
