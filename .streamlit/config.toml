@@ -1,0 +1,9 @@
+[theme]
+base = "light"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# Serves ./static (map outlines for the introduction), so the map needs no external CDN.
+enableStaticServing = true

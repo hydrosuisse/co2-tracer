@@ -1,0 +1,34 @@
+import json
+import re
+from pathlib import Path
+
+from tracer.demo import write_demo
+from tracer.pipeline import compute_year
+from tracer.web_export import export
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_export_writes_page_data_without_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("ENTSOE_TOKEN", "SECRET-TOKEN-123")
+    d = tmp_path / "d"
+    write_demo(d, years=(2024,))
+    compute_year(d, 2024)
+    out = export(d, tmp_path / "site")
+    for f in ("index.html", "app.js", "data/meta.json", "data/i18n.json", "data/monthly.json", "data/heat.json",
+              "data/origin.json", "data/factors.json", "data/quality.json", "static/topojson/europe_50m.json",
+              "vendor/plotly.min.js"):
+        assert (out / f).exists(), f
+    meta = json.loads((out / "data/meta.json").read_text())
+    assert meta["years"] == [2024] and len(meta["qh_months"]) >= 12
+    # the page must never contain the token
+    for p in out.rglob("*"):
+        if p.is_file() and p.suffix in (".json", ".html", ".js"):
+            assert "SECRET-TOKEN-123" not in p.read_text(errors="ignore")
+
+
+def test_page_uses_only_existing_text_keys():
+    from tracer.i18n import S
+    js = (ROOT / "web" / "app.js").read_text()
+    keys = {k for k in re.findall(r'\bt\("([a-z_0-9]+)"', js) if not k.endswith("_")}
+    assert not sorted(k for k in keys if k not in S)

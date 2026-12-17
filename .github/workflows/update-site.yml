@@ -1,0 +1,182 @@
+# Keeps the web page up to date and publishes it on GitHub Pages.
+#
+# Daily (04:23 UTC): checks ENTSO-E for new data (current year; in January also the previous year), traces only
+#   what changed, recomputes the scenario variants for the current winter and republishes the page. If nothing
+#   changed, nothing is published.
+# Full rebuild (manual: Actions > Update data and web page > Run workflow > mode "full"): downloads everything that
+#   is missing, traces every year and computes all scenario variants in parallel. Needed once at the start and
+#   after changes to the method or the emission factors.
+#
+# The ENTSO-E token is read from the repository secret ENTSOE_TOKEN (Settings > Secrets and variables > Actions).
+# Only the download steps receive it; GitHub masks it in every log, the code never prints it, and the published
+# page contains no token: it only holds precomputed JSON files.
+name: Update data and web page
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "update = daily check; full = rebuild everything"
+        type: choice
+        options: [update, full]
+        default: update
+      years:
+        description: "full: years, e.g. 2016-2026 (empty = 2016 to this year)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-site
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # ---------------------------------------------------------------- daily incremental update
+  daily:
+    if: ${{ github.event_name == 'schedule' || inputs.mode == 'update' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", restore-keys: "entsoe-raw-" }
+      - uses: actions/cache/restore@v4
+        with: { path: data/results, key: "results-${{ github.run_id }}", restore-keys: "results-" }
+      - uses: actions/cache/restore@v4
+        with: { path: site/data, key: "site-data-${{ github.run_id }}", restore-keys: "site-data-" }
+      - name: Check that a full build exists
+        run: |
+          if ! ls data/results/ch_*.parquet >/dev/null 2>&1 || [ ! -f site/data/meta.json ]; then
+            echo "::error::No earlier build found. Run this workflow once with mode 'full'."; exit 1
+          fi
+          mv site prev_site
+      - id: update
+        name: Fetch new data, trace and export if something changed
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: python -m tracer.pipeline update --scenarios --web site --previous prev_site/data
+      - name: Keep downloaded data
+        if: always()
+        uses: actions/cache/save@v4
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}" }
+      - if: steps.update.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with: { path: data/results, key: "results-${{ github.run_id }}" }
+      - if: steps.update.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with: { path: site/data, key: "site-data-${{ github.run_id }}" }
+      - if: steps.update.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.update.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - if: steps.update.outputs.changed == 'true'
+        uses: actions/deploy-pages@v4
+
+  # ---------------------------------------------------------------- full rebuild, step 1: data and baseline
+  data:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      grid: ${{ steps.grid.outputs.grid }}
+      years: ${{ steps.years.outputs.years }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - id: years
+        run: |
+          Y="${{ inputs.years }}"
+          if [ -z "$Y" ]; then Y="2016-$(date -u +%Y)"; fi
+          echo "years=$Y" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", restore-keys: "entsoe-raw-" }
+      - name: Download missing data (token from the repository secret)
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: |
+          if [ -z "$ENTSOE_TOKEN" ]; then echo "::error::Repository secret ENTSOE_TOKEN is not set"; exit 1; fi
+          python -m tracer.pipeline fetch --years "${{ steps.years.outputs.years }}" --refresh-current
+      - if: always()
+        uses: actions/cache/save@v4
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}" }
+      - run: python -m tracer.pipeline compute --years "${{ steps.years.outputs.years }}"
+      - uses: actions/cache/save@v4
+        with: { path: data/results, key: "results-${{ github.run_id }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: results, path: data/results, retention-days: 3 }
+      - id: grid
+        run: echo "grid=$(python -m tracer.pipeline grid)" >> "$GITHUB_OUTPUT"
+
+  # ---------------------------------------------------------------- full rebuild, step 2: scenario variants
+  scenarios:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        variant: ${{ fromJSON(needs.data.outputs.grid) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { name: results, path: data/results }
+      - run: python -m tracer.pipeline scenario --years "${{ needs.data.outputs.years }}" --variant ${{ matrix.variant }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "scenario-${{ matrix.variant }}", path: data/scenarios, retention-days: 3, if-no-files-found: ignore }
+
+  # ---------------------------------------------------------------- full rebuild, step 3: export and publish
+  site:
+    needs: [data, scenarios]
+    if: ${{ always() && needs.data.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { name: results, path: data/results }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "scenario-*", path: data/scenarios, merge-multiple: true }
+      - run: python -m tracer.pipeline web --out site
+      - uses: actions/cache/save@v4
+        with: { path: site/data, key: "site-data-${{ github.run_id }}" }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

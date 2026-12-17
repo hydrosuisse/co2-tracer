@@ -1,0 +1,432 @@
+# Emission factors from Electricity Maps (github.com/electricitymaps/electricitymaps-contrib, commit 69de3b6 2026-12-15, AGPL-3.0). value = mean over years and sub-zones, g per kWh.
+country,mode,set,value,n,years,zones,source
+AL,hydro,lifecycle,10.7,1,2020–2020,AL,UNECE 2022
+AL,nuclear,lifecycle,5.1,1,2020–2020,AL,UNECE 2022
+AT,biomass,direct,0.0,1,2021–2021,AT,BEIS 2021
+AT,biomass,lifecycle,230.0,1,2014–2014,AT,BEIS 2021; IPCC 2014
+AT,coal,direct,937.2,6,2017–2022,AT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+AT,coal,lifecycle,1014.4,6,2017–2022,AT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS, ENTSO-E 2021; Oberschelp, Christopher, et al. ""Global emission hotspots of coal power generation.""; EU-ETS, ENTSO-E 2022; Oberschelp, Christ"
+AT,gas,direct,356.3,9,2017–2025,AT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+AT,gas,lifecycle,476.3,9,2017–2025,AT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+AT,hydro,lifecycle,10.7,1,2020–2020,AT,UNECE 2022
+AT,hydro discharge,direct,183.9,11,2015–2025,AT,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+AT,hydro discharge,lifecycle,194.6,11,2015–2025,AT,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+AT,nuclear,lifecycle,5.1,1,2020–2020,AT,UNECE 2022
+AT,oil,direct,903.4,9,2017–2025,AT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+AT,oil,lifecycle,1147.4,9,2017–2025,AT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+AT,solar,lifecycle,31.0,1,2021–2021,AT,INCER ACV
+AT,wind,lifecycle,12.6,1,2021–2021,AT,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+BA,hydro,lifecycle,10.7,1,2020–2020,BA,UNECE 2022
+BA,hydro discharge,direct,252.6,8,2017–2025,BA,"Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Electricity Maps, 2023 zone average; Electricity Maps, 2024 zone average; Electricity Maps, 2025 zone average"
+BA,hydro discharge,lifecycle,263.3,8,2017–2025,BA,"Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2021 zone average; UNECE 2022; Electricity Maps, 2022 zone average; UNECE 2022; Electricity Maps, 2023 zone average; UNECE 2022; Electr"
+BA,nuclear,lifecycle,5.1,1,2020–2020,BA,UNECE 2022
+BA,solar,lifecycle,28.8,1,2021–2021,BA,INCER ACV
+BE,battery discharge,direct,103.5,2,2024–2025,BE,"Electricity Maps, 2024 zone average; Electricity Maps, 2025 zone average"
+BE,battery discharge,lifecycle,136.5,2,2024–2025,BE,"Electricity Maps, 2024 zone average; National Laboratory of the Rockies; Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+BE,biomass,direct,0.0,1,2021–2021,BE,BEIS 2021
+BE,biomass,lifecycle,230.0,1,2014–2014,BE,BEIS 2021; IPCC 2014
+BE,coal,direct,1040.5,9,2017–2025,BE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+BE,coal,lifecycle,1100.5,9,2017–2025,BE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+BE,gas,direct,382.7,9,2017–2025,BE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+BE,gas,lifecycle,502.7,9,2017–2025,BE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+BE,hydro,lifecycle,10.7,1,2020–2020,BE,UNECE 2022
+BE,hydro discharge,direct,147.5,11,2015–2025,BE,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+BE,hydro discharge,lifecycle,158.2,11,2015–2025,BE,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+BE,nuclear,lifecycle,5.1,1,2020–2020,BE,UNECE 2022
+BE,oil,direct,903.4,9,2017–2025,BE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+BE,oil,lifecycle,1147.4,9,2017–2025,BE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+BE,solar,lifecycle,36.0,1,2021–2021,BE,INCER ACV
+BE,wind,lifecycle,12.6,1,2021–2021,BE,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+BG,biomass,direct,0.0,1,2021–2021,BG,BEIS 2021
+BG,biomass,lifecycle,230.0,1,2014–2014,BG,BEIS 2021; IPCC 2014
+BG,coal,direct,1179.1,9,2017–2025,BG,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+BG,coal,lifecycle,1239.1,9,2017–2025,BG,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+BG,gas,direct,408.9,9,2017–2025,BG,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+BG,gas,lifecycle,528.9,9,2017–2025,BG,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+BG,hydro,lifecycle,10.7,1,2020–2020,BG,UNECE 2022
+BG,hydro discharge,direct,190.7,3,2015–2017,BG,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average"
+BG,hydro discharge,lifecycle,201.4,3,2015–2017,BG,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022"
+BG,nuclear,lifecycle,5.1,1,2020–2020,BG,UNECE 2022
+BG,oil,direct,939.4,6,2017–2022,BG,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+BG,oil,lifecycle,1183.4,6,2017–2022,BG,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+BG,solar,lifecycle,27.7,1,2021–2021,BG,INCER ACV
+BG,wind,lifecycle,12.6,1,2021–2021,BG,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+CH,biomass,direct,0.0,1,2021–2021,CH,EU-ETS 2021
+CH,biomass,lifecycle,230.0,1,2014–2014,CH,BEIS 2021; IPCC 2014
+CH,coal,lifecycle,820.0,1,2014–2014,CH,IPCC 2014
+CH,gas,lifecycle,490.0,1,2014–2014,CH,IPCC 2014
+CH,hydro,lifecycle,10.7,1,2020–2020,EU,Electricity Maps EU value applied to CH: UNECE 2022
+CH,nuclear,lifecycle,5.1,1,2020–2020,EU,Electricity Maps EU value applied to CH: UNECE 2022
+CH,oil,lifecycle,650.0,1,2014–2014,CH,EIA 2020/BEIS 2021; IPCC 2014
+CH,solar,lifecycle,29.5,1,2021–2021,CH,INCER ACV
+CH,unknown,direct,145.5,6,2017–2022,CH,"SFOE, Electricity Maps"
+CH,unknown,lifecycle,234.3,6,2017–2022,CH,"SFOE, Electricity Maps"
+CH,wind,lifecycle,12.6,1,2012–2012,EU,"Electricity Maps EU value applied to CH: UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+CZ,biomass,direct,0.0,1,2021–2021,CZ,BEIS 2021
+CZ,biomass,lifecycle,230.0,1,2014–2014,CZ,BEIS 2021; IPCC 2014
+CZ,coal,direct,994.8,9,2017–2025,CZ,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+CZ,coal,lifecycle,1054.8,9,2017–2025,CZ,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+CZ,gas,direct,362.4,9,2017–2025,CZ,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+CZ,gas,lifecycle,482.4,9,2017–2025,CZ,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+CZ,hydro,lifecycle,10.7,1,2020–2020,CZ,UNECE 2022
+CZ,hydro discharge,direct,425.1,11,2015–2025,CZ,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+CZ,hydro discharge,lifecycle,435.8,11,2015–2025,CZ,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+CZ,nuclear,lifecycle,5.1,1,2020–2020,CZ,UNECE 2022
+CZ,oil,direct,903.4,2,2021–2022,CZ,"EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+CZ,oil,lifecycle,1147.4,2,2021–2022,CZ,"EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+CZ,solar,lifecycle,34.3,1,2021–2021,CZ,INCER ACV
+CZ,wind,lifecycle,12.6,1,2021–2021,CZ,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+DE,biomass,direct,0.0,1,2021–2021,DE,BEIS 2021
+DE,biomass,lifecycle,230.0,1,2014–2014,DE,BEIS 2021; IPCC 2014
+DE,coal,direct,1058.2,9,2017–2025,DE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+DE,coal,lifecycle,1118.2,9,2017–2025,DE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+DE,gas,direct,392.9,9,2017–2025,DE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+DE,gas,lifecycle,512.9,9,2017–2025,DE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+DE,hydro,lifecycle,10.7,1,2020–2020,DE,UNECE 2022
+DE,hydro discharge,direct,351.5,11,2015–2025,DE,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+DE,hydro discharge,lifecycle,362.2,11,2015–2025,DE,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+DE,nuclear,lifecycle,5.1,1,2020–2020,DE,UNECE 2022
+DE,oil,direct,903.4,9,2017–2025,DE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+DE,oil,lifecycle,1147.4,9,2017–2025,DE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+DE,solar,lifecycle,35.1,1,2021–2021,DE,INCER ACV
+DE,wind,lifecycle,12.6,1,2021–2021,DE,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+DEFAULT,battery discharge,direct,355.3,11,2015–2025,defaults,2015 annual consumption-weighted mean carbon intensity across Electricity Maps zones (insufficient battery charging-hour data); 2016 annual consumption-weighted mean carbon intensity across Electricity Maps zones (insufficient battery charging-hour data); 2017 consumption-weighted mean carbon intens
+DEFAULT,battery discharge,lifecycle,419.1,11,2015–2025,defaults,2015 annual consumption-weighted mean carbon intensity across Electricity Maps zones (insufficient battery charging-hour data); 2016 annual consumption-weighted mean carbon intensity across Electricity Maps zones (insufficient battery charging-hour data); 2017 consumption-weighted mean carbon intens
+DEFAULT,biomass,direct,0.0,1,,defaults,BEIS 2021
+DEFAULT,biomass,lifecycle,230.0,1,,defaults,IPCC 2014
+DEFAULT,coal,direct,760.0,1,,defaults,IPCC 2014
+DEFAULT,coal,lifecycle,820.0,1,,defaults,IPCC 2014
+DEFAULT,gas,direct,370.0,1,,defaults,IPCC 2014
+DEFAULT,gas,lifecycle,490.0,1,,defaults,IPCC 2014
+DEFAULT,geothermal,direct,0.0,1,,defaults,IPCC 2014
+DEFAULT,geothermal,lifecycle,38.0,1,,defaults,IPCC 2014
+DEFAULT,hydro,direct,0.0,1,,defaults,IPCC 2014
+DEFAULT,hydro,lifecycle,24.0,1,,defaults,IPCC 2014
+DEFAULT,hydro discharge,direct,320.1,11,2015–2025,defaults,2015 consumption-weighted mean carbon intensity across Electricity Maps zones during hydro charging hours; 2016 consumption-weighted mean carbon intensity across Electricity Maps zones during hydro charging hours; 2017 consumption-weighted mean carbon intensity across Electricity Maps zones during h
+DEFAULT,hydro discharge,lifecycle,380.1,11,2015–2025,defaults,2015 consumption-weighted mean carbon intensity across Electricity Maps zones during hydro charging hours; 2016 consumption-weighted mean carbon intensity across Electricity Maps zones during hydro charging hours; 2017 consumption-weighted mean carbon intensity across Electricity Maps zones during h
+DEFAULT,nuclear,direct,0.0,1,,defaults,IPCC 2014
+DEFAULT,nuclear,lifecycle,12.0,1,,defaults,IPCC 2014
+DEFAULT,oil,direct,406.0,1,,defaults,EIA 2020/BEIS 2021
+DEFAULT,oil,lifecycle,650.0,1,,defaults,UK POST 2014
+DEFAULT,solar,direct,0.0,1,,defaults,IPCC 2014
+DEFAULT,solar,lifecycle,45.0,1,,defaults,IPCC 2014
+DEFAULT,unknown,direct,575.0,1,,defaults,"assumes thermal (coal, gas, or oil)"
+DEFAULT,unknown,lifecycle,700.0,1,,defaults,"assumes thermal (coal, gas, oil or biomass)"
+DEFAULT,wind,direct,0.0,1,,defaults,IPCC 2014
+DEFAULT,wind,lifecycle,11.0,1,,defaults,IPCC 2014
+DK,biomass,direct,0.0,1,2021–2021,DK,BEIS 2021
+DK,biomass,lifecycle,230.0,1,2014–2014,DK,BEIS 2021; IPCC 2014
+DK,coal,direct,876.7,9,2017–2025,DK,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+DK,coal,lifecycle,936.7,9,2017–2025,DK,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+DK,gas,direct,327.9,9,2017–2025,DK,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+DK,gas,lifecycle,447.9,9,2017–2025,DK,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+DK,hydro,lifecycle,10.7,1,2020–2020,DK,UNECE 2022
+DK,nuclear,lifecycle,5.1,1,2020–2020,DK,UNECE 2022
+DK,oil,direct,995.8,9,2017–2025,DK,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+DK,oil,lifecycle,1239.8,9,2017–2025,DK,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+DK,solar,lifecycle,36.0,1,2021–2021,DK,INCER ACV
+DK,wind,lifecycle,12.6,1,2014–2014,DK,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+EE,biomass,direct,0.0,1,2021–2021,EE,BEIS 2021
+EE,biomass,lifecycle,230.0,1,2014–2014,EE,BEIS 2021; IPCC 2014
+EE,coal,direct,972.2,9,2017–2025,EE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+EE,coal,lifecycle,1032.2,9,2017–2025,EE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+EE,gas,direct,391.4,9,2017–2025,EE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+EE,gas,lifecycle,511.4,9,2017–2025,EE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+EE,hydro,lifecycle,10.7,1,2020–2020,EE,UNECE 2022
+EE,nuclear,lifecycle,5.1,1,2020–2020,EE,UNECE 2022
+EE,oil,direct,908.9,5,2019–2023,EE,"EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS, ENTSO-E 2021"
+EE,oil,lifecycle,1152.9,5,2019–2023,EE,"EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS, ENTSO-E 2021; IPCC 2014"
+EE,solar,lifecycle,36.5,1,2021–2021,EE,INCER ACV
+EE,wind,lifecycle,12.6,1,2021–2021,EE,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+ES,battery discharge,direct,102.7,1,2025–2025,ES,"Electricity Maps, 2025 zone average"
+ES,battery discharge,lifecycle,135.7,1,2025–2025,ES,"Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+ES,biomass,direct,0.0,1,2021–2021,ES,BEIS 2021
+ES,biomass,lifecycle,230.0,1,2014–2014,ES,BEIS 2021; IPCC 2014
+ES,coal,direct,1170.9,9,2017–2025,ES,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+ES,coal,lifecycle,1230.9,9,2017–2025,ES,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+ES,gas,direct,390.3,9,2017–2025,ES,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+ES,gas,lifecycle,510.3,9,2017–2025,ES,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+ES,hydro,lifecycle,10.7,1,2020–2020,ES,UNECE 2022
+ES,hydro discharge,direct,157.1,11,2015–2025,ES,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+ES,hydro discharge,lifecycle,167.8,11,2015–2025,ES,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+ES,nuclear,lifecycle,5.1,1,2020–2020,ES,UNECE 2022
+ES,oil,direct,903.4,9,2017–2025,ES,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+ES,oil,lifecycle,1147.4,9,2017–2025,ES,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+ES,solar,lifecycle,26.5,1,2021–2021,ES,INCER ACV
+ES,wind,lifecycle,12.6,1,2021–2021,ES,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+FI,biomass,direct,0.0,1,2021–2021,FI,BEIS 2021
+FI,biomass,lifecycle,230.0,1,2014–2014,FI,BEIS 2021; IPCC 2014
+FI,coal,direct,854.7,9,2017–2025,FI,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+FI,coal,lifecycle,914.7,9,2017–2025,FI,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+FI,gas,direct,356.8,9,2017–2025,FI,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+FI,gas,lifecycle,476.8,9,2017–2025,FI,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+FI,hydro,lifecycle,10.7,1,2020–2020,FI,UNECE 2022
+FI,nuclear,lifecycle,5.1,1,2020–2020,FI,UNECE 2022
+FI,oil,direct,903.4,9,2017–2025,FI,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+FI,oil,lifecycle,1147.4,9,2017–2025,FI,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+FI,wind,lifecycle,12.6,1,2012–2012,FI,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+FR,battery discharge,direct,16.7,3,2023–2025,FR,"Electricity Maps, 2023 zone average; Electricity Maps, 2024 zone average; Electricity Maps, 2025 zone average"
+FR,battery discharge,lifecycle,49.7,3,2023–2025,FR,"Electricity Maps, 2023 zone average; National Laboratory of the Rockies; Electricity Maps, 2024 zone average; National Laboratory of the Rockies; Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+FR,biomass,direct,0.0,1,2021–2021,FR,BEIS 2021
+FR,biomass,lifecycle,230.0,1,2014–2014,FR,BEIS 2021; IPCC 2014
+FR,coal,direct,980.0,9,2017–2025,FR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+FR,coal,lifecycle,1040.0,9,2017–2025,FR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+FR,gas,direct,373.5,9,2017–2025,FR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+FR,gas,lifecycle,493.5,9,2017–2025,FR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+FR,hydro,lifecycle,10.7,1,2020–2020,FR,UNECE 2022
+FR,hydro discharge,direct,31.5,11,2015–2025,FR,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+FR,hydro discharge,lifecycle,42.2,11,2015–2025,FR,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+FR,nuclear,lifecycle,5.1,1,2020–2020,FR,UNECE 2022
+FR,oil,direct,813.9,9,2017–2025,FR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+FR,oil,lifecycle,1057.9,9,2017–2025,FR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+FR,solar,lifecycle,30.1,1,2021–2021,FR,INCER ACV
+FR,wind,lifecycle,12.6,1,2021–2021,FR,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+GB,battery discharge,direct,101.8,2,2024–2025,GB,"Electricity Maps, 2024 zone average; Electricity Maps, 2025 zone average"
+GB,battery discharge,lifecycle,134.8,2,2024–2025,GB,"Electricity Maps, 2024 zone average; National Laboratory of the Rockies; Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+GB,hydro,lifecycle,10.7,1,2020–2020,GB,UNECE 2022
+GB,hydro discharge,direct,87.9,11,2015–2025,GB,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+GB,hydro discharge,lifecycle,98.6,11,2015–2025,GB,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+GB,nuclear,lifecycle,5.1,1,2020–2020,GB,UNECE 2022
+GB,solar,lifecycle,39.7,1,2021–2021,GB,INCER ACV
+GB,wind,lifecycle,12.6,1,2021–2021,GB,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+GR,biomass,direct,0.0,1,2021–2021,GR,BEIS 2021
+GR,biomass,lifecycle,230.0,1,2014–2014,GR,BEIS 2021; IPCC 2014
+GR,coal,direct,1533.8,9,2017–2025,GR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+GR,coal,lifecycle,1593.8,9,2017–2025,GR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+GR,gas,direct,391.2,9,2017–2025,GR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+GR,gas,lifecycle,511.2,9,2017–2025,GR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+GR,hydro,lifecycle,10.7,1,2020–2020,GR,UNECE 2022
+GR,hydro discharge,direct,265.1,11,2015–2025,GR,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+GR,hydro discharge,lifecycle,275.8,11,2015–2025,GR,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+GR,nuclear,lifecycle,5.1,1,2020–2020,GR,UNECE 2022
+GR,oil,direct,903.4,2,2021–2022,GR,"EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+GR,oil,lifecycle,1147.4,2,2021–2022,GR,"EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+GR,solar,lifecycle,26.1,1,2021–2021,GR,INCER ACV
+GR,wind,lifecycle,12.6,1,2021–2021,GR,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+HR,battery discharge,direct,306.8,3,2017–2025,HR,"Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2025 zone average"
+HR,battery discharge,lifecycle,339.8,3,2017–2025,HR,"Electricity Maps, 2017 zone average; National Laboratory of the Rockies; Electricity Maps, 2018 zone average; National Laboratory of the Rockies; Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+HR,biomass,direct,0.0,1,2021–2021,HR,BEIS 2021
+HR,biomass,lifecycle,230.0,1,2014–2014,HR,BEIS 2021; IPCC 2014
+HR,coal,direct,1040.5,9,2017–2025,HR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+HR,coal,lifecycle,1100.5,9,2017–2025,HR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+HR,gas,direct,391.4,9,2017–2025,HR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+HR,gas,lifecycle,511.4,9,2017–2025,HR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+HR,hydro,lifecycle,10.7,1,2020–2020,HR,UNECE 2022
+HR,hydro discharge,direct,282.3,9,2017–2025,HR,"Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Electricity Maps, 2023 zone average; Electricity Maps, 2024 zone average; Elec"
+HR,hydro discharge,lifecycle,293.0,9,2017–2025,HR,"Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electricity Maps, 2021 zone average; UNECE 2022; Electricity Maps, 2022 zone average; UNECE 2022; Electr"
+HR,nuclear,lifecycle,5.1,1,2020–2020,HR,UNECE 2022
+HR,oil,direct,903.4,9,2017–2025,HR,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+HR,oil,lifecycle,1147.4,9,2017–2025,HR,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+HR,solar,lifecycle,29.0,1,2021–2021,HR,INCER ACV
+HR,wind,lifecycle,12.6,1,2021–2021,HR,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+HU,biomass,direct,0.0,1,2021–2021,HU,BEIS 2021
+HU,biomass,lifecycle,230.0,1,2014–2014,HU,BEIS 2021; IPCC 2014
+HU,coal,direct,1281.5,9,2017–2025,HU,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+HU,coal,lifecycle,1341.5,9,2017–2025,HU,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+HU,gas,direct,397.2,9,2017–2025,HU,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+HU,gas,lifecycle,517.2,9,2017–2025,HU,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+HU,hydro,lifecycle,10.7,1,2020–2020,HU,UNECE 2022
+HU,nuclear,lifecycle,5.1,1,2020–2020,HU,UNECE 2022
+HU,oil,direct,900.4,9,2017–2025,HU,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+HU,oil,lifecycle,1144.4,9,2017–2025,HU,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+HU,solar,lifecycle,30.7,1,2021–2021,HU,INCER ACV
+HU,wind,lifecycle,12.6,1,2021–2021,HU,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+IE,biomass,direct,0.0,1,2021–2021,IE,BEIS 2021
+IE,biomass,lifecycle,230.0,1,2014–2014,IE,BEIS 2021; IPCC 2014
+IE,coal,direct,1125.9,9,2017–2025,IE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+IE,coal,lifecycle,1185.9,9,2017–2025,IE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+IE,gas,direct,438.9,9,2017–2025,IE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+IE,gas,lifecycle,558.9,9,2017–2025,IE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+IE,hydro,lifecycle,10.7,1,2020–2020,IE,UNECE 2022
+IE,nuclear,lifecycle,5.1,1,2020–2020,IE,UNECE 2022
+IE,oil,direct,963.5,9,2017–2025,IE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+IE,oil,lifecycle,1207.5,9,2017–2025,IE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+IE,solar,lifecycle,42.1,1,2021–2021,IE,INCER ACV
+IE,wind,lifecycle,12.6,1,2021–2021,IE,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+IT,battery discharge,direct,261.9,2,2024–2025,IT,"Electricity Maps, 2024 zone average; Electricity Maps, 2025 zone average"
+IT,battery discharge,lifecycle,294.9,2,2024–2025,IT,"Electricity Maps, 2024 zone average; National Laboratory of the Rockies; Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+IT,biomass,direct,0.0,1,2021–2021,IT,BEIS 2021
+IT,biomass,lifecycle,230.0,1,2014–2014,IT,BEIS 2021; IPCC 2014
+IT,coal,direct,1015.8,9,2017–2025,IT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+IT,coal,lifecycle,1075.8,9,2017–2025,IT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+IT,gas,direct,408.4,9,2017–2025,IT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+IT,gas,lifecycle,528.4,9,2017–2025,IT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+IT,hydro,lifecycle,10.7,1,2020–2020,IT,UNECE 2022
+IT,hydro discharge,direct,278.8,11,2015–2025,IT,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+IT,hydro discharge,lifecycle,289.5,11,2015–2025,IT,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+IT,nuclear,lifecycle,5.1,1,2020–2020,IT,UNECE 2022
+IT,oil,direct,935.9,9,2017–2025,IT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+IT,oil,lifecycle,1179.9,9,2017–2025,IT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+IT,solar,lifecycle,26.3,1,2021–2021,IT,INCER ACV
+IT,wind,lifecycle,12.6,1,2014–2014,IT,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+LT,battery discharge,direct,93.4,1,2025–2025,LT,"Electricity Maps, 2025 zone average"
+LT,battery discharge,lifecycle,126.4,1,2025–2025,LT,"Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+LT,biomass,direct,0.0,1,2021–2021,LT,BEIS 2021
+LT,biomass,lifecycle,230.0,1,2014–2014,LT,BEIS 2021; IPCC 2014
+LT,coal,direct,1040.5,9,2017–2025,LT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+LT,coal,lifecycle,1100.5,9,2017–2025,LT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+LT,gas,direct,362.1,9,2017–2025,LT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+LT,gas,lifecycle,482.1,9,2017–2025,LT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+LT,hydro,lifecycle,10.7,1,2020–2020,LT,UNECE 2022
+LT,hydro discharge,direct,211.7,11,2015–2025,LT,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+LT,hydro discharge,lifecycle,222.4,11,2015–2025,LT,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+LT,nuclear,lifecycle,5.1,1,2020–2020,LT,UNECE 2022
+LT,oil,direct,905.6,3,2017–2022,LT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+LT,oil,lifecycle,1149.6,3,2017–2022,LT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+LT,solar,lifecycle,36.7,1,2021–2021,LT,INCER ACV
+LT,wind,lifecycle,12.6,1,2021–2021,LT,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+LU,biomass,direct,0.0,1,2021–2021,LU,BEIS 2021
+LU,biomass,lifecycle,230.0,1,2014–2014,LU,BEIS 2021; IPCC 2014
+LU,coal,direct,1066.4,2,2021–2022,LU,"EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+LU,coal,lifecycle,1126.4,2,2021–2022,LU,"EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+LU,gas,direct,391.4,9,2017–2025,LU,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+LU,gas,lifecycle,511.4,9,2017–2025,LU,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+LU,hydro,lifecycle,10.7,1,2020–2020,LU,UNECE 2022
+LU,nuclear,lifecycle,5.1,1,2020–2020,LU,UNECE 2022
+LU,oil,direct,903.4,2,2021–2022,LU,"EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+LU,oil,lifecycle,1147.4,2,2021–2022,LU,"EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+LU,wind,lifecycle,12.6,1,2014–2014,LU,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+LV,battery discharge,direct,109.5,1,2025–2025,LV,"Electricity Maps, 2025 zone average"
+LV,battery discharge,lifecycle,142.5,1,2025–2025,LV,"Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+LV,biomass,direct,0.0,1,2021–2021,LV,BEIS 2021
+LV,biomass,lifecycle,230.0,1,2014–2014,LV,BEIS 2021; IPCC 2014
+LV,coal,direct,1040.5,9,2017–2025,LV,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+LV,coal,lifecycle,1100.5,9,2017–2025,LV,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+LV,gas,direct,366.8,9,2017–2025,LV,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+LV,gas,lifecycle,486.8,9,2017–2025,LV,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+LV,hydro,lifecycle,10.7,1,2020–2020,LV,UNECE 2022
+LV,nuclear,lifecycle,5.1,1,2020–2020,LV,UNECE 2022
+LV,oil,direct,903.4,9,2017–2025,LV,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+LV,oil,lifecycle,1147.4,9,2017–2025,LV,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+LV,solar,lifecycle,36.9,1,2021–2021,LV,INCER ACV
+LV,wind,lifecycle,12.6,1,2021–2021,LV,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+MD,solar,lifecycle,30.2,1,2021–2021,MD,INCER ACV
+ME,hydro,lifecycle,10.7,1,2020–2020,ME,UNECE 2022
+ME,nuclear,lifecycle,5.1,1,2020–2020,ME,UNECE 2022
+MK,hydro,lifecycle,10.7,1,2020–2020,MK,UNECE 2022
+MK,nuclear,lifecycle,5.1,1,2020–2020,MK,UNECE 2022
+MT,biomass,direct,0.0,1,2021–2021,MT,BEIS 2021
+MT,biomass,lifecycle,230.0,1,2014–2014,MT,BEIS 2021; IPCC 2014
+MT,coal,direct,1040.5,9,2017–2025,MT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+MT,coal,lifecycle,1100.5,9,2017–2025,MT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+MT,gas,direct,391.4,9,2017–2025,MT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+MT,gas,lifecycle,511.4,9,2017–2025,MT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+MT,hydro,lifecycle,10.7,1,2020–2020,MT,UNECE 2022
+MT,nuclear,lifecycle,5.1,1,2020–2020,MT,UNECE 2022
+MT,oil,direct,903.4,9,2017–2025,MT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+MT,oil,lifecycle,1147.4,9,2017–2025,MT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+MT,wind,lifecycle,12.6,1,2014–2014,MT,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+NL,biomass,direct,0.0,1,2021–2021,NL,EU-ETS 2021
+NL,biomass,lifecycle,230.0,1,2014–2014,NL,BEIS 2021; IPCC 2014
+NL,coal,direct,795.5,9,2017–2025,NL,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+NL,coal,lifecycle,855.5,9,2017–2025,NL,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+NL,gas,direct,366.3,9,2017–2025,NL,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+NL,gas,lifecycle,486.3,9,2017–2025,NL,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+NL,hydro,lifecycle,10.7,1,2020–2020,NL,UNECE 2022
+NL,nuclear,lifecycle,5.1,1,2020–2020,NL,UNECE 2022
+NL,oil,direct,903.4,2,2021–2022,NL,"EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+NL,oil,lifecycle,1147.4,2,2021–2022,NL,"EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+NL,solar,lifecycle,36.5,1,2021–2021,NL,INCER ACV
+NL,wind,lifecycle,12.6,1,2021–2021,NL,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+NO,biomass,direct,0.0,1,2021–2021,NO,EU-ETS 2021
+NO,biomass,lifecycle,230.0,1,2014–2014,NO,BEIS 2021; IPCC 2014
+NO,gas,lifecycle,490.0,1,2014–2014,NO,IPCC 2014
+NO,hydro discharge,direct,1.6,6,2020–2025,NO,"Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Electricity Maps, 2023 zone average; Electricity Maps, 2024 zone average; Electricity Maps, 2025 zone average"
+NO,hydro discharge,lifecycle,25.6,6,2020–2025,NO,"Electricity Maps, 2020 zone average; IPCC 2014; Electricity Maps, 2021 zone average; IPCC 2014; Electricity Maps, 2022 zone average; IPCC 2014; Electricity Maps, 2023 zone average; IPCC 2014; Electricity Maps, 2024 zone average; IPCC 2014; Electricity Maps, 2025 zone average; IPCC 2014"
+NO,oil,lifecycle,650.0,1,2014–2014,NO,EIA 2020/BEIS 2021; IPCC 2014
+PL,biomass,direct,0.0,1,2021–2021,PL,BEIS 2021
+PL,biomass,lifecycle,230.0,1,2014–2014,PL,BEIS 2021; IPCC 2014
+PL,coal,direct,1019.7,9,2017–2025,PL,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+PL,coal,lifecycle,1079.7,9,2017–2025,PL,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+PL,gas,direct,416.8,9,2017–2025,PL,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+PL,gas,lifecycle,536.8,9,2017–2025,PL,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+PL,hydro,lifecycle,10.7,1,2020–2020,PL,UNECE 2022
+PL,hydro discharge,direct,79.2,11,2015–2025,PL,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+PL,hydro discharge,lifecycle,89.9,11,2015–2025,PL,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+PL,nuclear,lifecycle,5.1,1,2020–2020,PL,UNECE 2022
+PL,oil,direct,903.4,9,2017–2025,PL,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+PL,oil,lifecycle,1147.4,9,2017–2025,PL,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+PL,solar,lifecycle,34.8,1,2021–2021,PL,INCER ACV
+PL,wind,lifecycle,12.6,1,2021–2021,PL,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+PT,biomass,direct,0.0,1,2021–2021,PT,BEIS 2021
+PT,biomass,lifecycle,230.0,1,2014–2014,PT,BEIS 2021; IPCC 2014
+PT,coal,direct,951.7,6,2017–2022,PT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+PT,coal,lifecycle,1008.8,6,2017–2022,PT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; Oberschelp, Christopher, et al. ""Global emission hotspots of coal power generation."""
+PT,gas,direct,371.3,9,2017–2025,PT,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+PT,gas,lifecycle,491.3,9,2017–2025,PT,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+PT,hydro,lifecycle,10.7,1,2020–2020,PT,UNECE 2022
+PT,hydro discharge,direct,209.5,11,2015–2025,PT,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+PT,hydro discharge,lifecycle,220.2,11,2015–2025,PT,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+PT,nuclear,lifecycle,5.1,1,2020–2020,PT,UNECE 2022
+PT,oil,direct,903.4,2,2021–2022,PT,"EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+PT,oil,lifecycle,1147.4,2,2021–2022,PT,"EU-ETS, ENTSO-E 2021; IPCC 2014; EU-ETS, ENTSO-E 2022; IPCC 2014"
+PT,solar,lifecycle,25.6,1,2021–2021,PT,INCER ACV
+PT,wind,lifecycle,12.6,1,2021–2021,PT,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+RO,battery discharge,direct,262.1,1,2025–2025,RO,"Electricity Maps, 2025 zone average"
+RO,battery discharge,lifecycle,295.1,1,2025–2025,RO,"Electricity Maps, 2025 zone average; National Laboratory of the Rockies"
+RO,biomass,direct,0.0,1,2021–2021,RO,BEIS 2021
+RO,biomass,lifecycle,230.0,1,2014–2014,RO,BEIS 2021; IPCC 2014
+RO,coal,direct,1010.6,9,2017–2025,RO,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+RO,coal,lifecycle,1070.6,9,2017–2025,RO,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+RO,gas,direct,552.1,9,2017–2025,RO,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+RO,gas,lifecycle,672.1,9,2017–2025,RO,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+RO,hydro,lifecycle,10.7,1,2020–2020,RO,UNECE 2022
+RO,nuclear,lifecycle,5.1,1,2020–2020,RO,UNECE 2022
+RO,oil,direct,903.4,9,2017–2025,RO,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+RO,oil,lifecycle,1147.4,9,2017–2025,RO,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+RO,solar,lifecycle,29.8,1,2021–2021,RO,INCER ACV
+RO,wind,lifecycle,12.6,1,2021–2021,RO,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+RS,hydro,lifecycle,10.7,1,2020–2020,RS,UNECE 2022
+RS,hydro discharge,direct,284.2,10,2016–2025,RS,"Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Electricity Maps, 2023 zone average; Elec"
+RS,hydro discharge,lifecycle,294.9,10,2016–2025,RS,"Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electricity Maps, 2021 zone average; UNECE 2022; Electr"
+RS,nuclear,lifecycle,5.1,1,2020–2020,RS,UNECE 2022
+RS,solar,lifecycle,29.7,1,2021–2021,RS,INCER ACV
+RU,unknown,direct,460.1,1,,RU,"IEA 2015; assumes 76% gas, 23% coal, 1% oil"
+RU,unknown,lifecycle,567.5,1,,RU,"IEA 2015; assumes 76% gas, 23% coal, 1% oil"
+SE,biomass,direct,0.0,1,2021–2021,SE,BEIS 2021
+SE,biomass,lifecycle,230.0,1,2014–2014,SE,BEIS 2021; IPCC 2014
+SE,coal,direct,1040.5,9,2017–2025,SE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SE,coal,lifecycle,1100.5,9,2017–2025,SE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SE,gas,direct,357.1,9,2017–2025,SE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SE,gas,lifecycle,477.1,9,2017–2025,SE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SE,hydro,lifecycle,10.7,1,2020–2020,SE,UNECE 2022
+SE,nuclear,lifecycle,5.1,1,2020–2020,SE,UNECE 2022
+SE,oil,direct,759.6,9,2017–2025,SE,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SE,oil,lifecycle,1003.6,9,2017–2025,SE,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SE,solar,lifecycle,40.8,1,2021–2021,SE,INCER ACV
+SE,unknown,direct,48.6,8,2015–2022,SE,"Eurostat 2022; assumes 84.38% biomass, 7.15% gas, 2.55% solar, 2.10% coal, 1.92% oil, 1.90% peat; Eurostat 2022; assumes 85.46% biomass, 7.98% gas, 2.77% coal, 1.8% oil, 1.3% peat, 0.69% solar; Eurostat 2022; assumes 85.52% biomass, 7.84% gas, 2.6% oil, 1.74% coal, 1.38% peat, 0.94% solar; Eurostat "
+SE,unknown,lifecycle,263.1,8,2015–2022,SE,"assumes 84.38% biomass, 7.15% gas, 2.55% solar, 2.10% coal, 1.92% oil, 1.90% peat; assumes 85.46% biomass, 7.98% gas, 2.77% coal, 1.8% oil, 1.3% peat, 0.69% solar; assumes 85.52% biomass, 7.84% gas, 2.6% oil, 1.74% coal, 1.38% peat, 0.94% solar; assumes 86.15% biomass, 6.15% gas, 3.98% solar, 1.27% "
+SE,wind,lifecycle,12.6,1,2021–2021,SE,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+SI,biomass,direct,0.0,1,2021–2021,SI,BEIS 2021
+SI,biomass,lifecycle,230.0,1,2014–2014,SI,BEIS 2021; IPCC 2014
+SI,coal,direct,1017.8,9,2017–2025,SI,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SI,coal,lifecycle,1077.8,9,2017–2025,SI,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SI,gas,direct,391.4,9,2017–2025,SI,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SI,gas,lifecycle,511.4,9,2017–2025,SI,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SI,hydro,lifecycle,10.7,1,2020–2020,SI,UNECE 2022
+SI,hydro discharge,direct,72.6,11,2015–2025,SI,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+SI,hydro discharge,lifecycle,83.3,11,2015–2025,SI,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+SI,nuclear,lifecycle,5.1,1,2020–2020,SI,UNECE 2022
+SI,oil,direct,906.6,9,2017–2025,SI,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025; EU-ETS, ENTSO-E 2021; EU-ETS, ENTSO-E 2022"
+SI,oil,lifecycle,1150.6,9,2017–2025,SI,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 2014; EU-ETS 2025, ENTSO-E 2025; IPCC 2014; EU-ETS, ENTSO-E 2021; IPCC 2014; E"
+SI,solar,lifecycle,30.8,1,2021–2021,SI,INCER ACV
+SI,wind,lifecycle,12.6,1,2021–2021,SI,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+SK,biomass,direct,0.0,1,2021–2021,SK,BEIS 2021
+SK,biomass,lifecycle,230.0,1,2014–2014,SK,BEIS 2021; IPCC 2014
+SK,coal,direct,1182.1,9,2017–2025,SK,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SK,coal,lifecycle,1242.1,9,2017–2025,SK,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SK,gas,direct,363.9,9,2017–2025,SK,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SK,gas,lifecycle,483.9,9,2017–2025,SK,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SK,hydro,lifecycle,10.7,1,2020–2020,SK,UNECE 2022
+SK,hydro discharge,direct,300.2,11,2015–2025,SK,"Electricity Maps, 2015 zone average; Electricity Maps, 2016 zone average; Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average; Elec"
+SK,hydro discharge,lifecycle,310.9,11,2015–2025,SK,"Electricity Maps, 2015 zone average; UNECE 2022; Electricity Maps, 2016 zone average; UNECE 2022; Electricity Maps, 2017 zone average; UNECE 2022; Electricity Maps, 2018 zone average; UNECE 2022; Electricity Maps, 2019 zone average; UNECE 2022; Electricity Maps, 2020 zone average; UNECE 2022; Electr"
+SK,nuclear,lifecycle,5.1,1,2020–2020,SK,UNECE 2022
+SK,oil,direct,903.4,9,2017–2025,SK,"EU-ETS 2025, ENTSO-E 2017; EU-ETS 2025, ENTSO-E 2018; EU-ETS 2025, ENTSO-E 2019; EU-ETS 2025, ENTSO-E 2020; EU-ETS 2025, ENTSO-E 2021; EU-ETS 2025, ENTSO-E 2022; EU-ETS 2025, ENTSO-E 2023; EU-ETS 2025, ENTSO-E 2024; EU-ETS 2025, ENTSO-E 2025"
+SK,oil,lifecycle,1147.4,9,2017–2025,SK,"EU-ETS 2025, ENTSO-E 2017; IPCC 2014; EU-ETS 2025, ENTSO-E 2018; IPCC 2014; EU-ETS 2025, ENTSO-E 2019; IPCC 2014; EU-ETS 2025, ENTSO-E 2020; IPCC 2014; EU-ETS 2025, ENTSO-E 2021; IPCC 2014; EU-ETS 2025, ENTSO-E 2022; IPCC 2014; EU-ETS 2025, ENTSO-E 2023; IPCC 2014; EU-ETS 2025, ENTSO-E 2024; IPCC 20"
+SK,solar,lifecycle,33.0,1,2021–2021,SK,INCER ACV
+SK,wind,lifecycle,12.6,1,2021–2021,SK,"UNECE 2022, WindEurope ""Wind energy in Europe, 2021 Statistics and the outlook for 2022-2026"" Wind Europe Proceedings (2021)"
+TR,solar,lifecycle,26.2,1,2021–2021,TR,INCER ACV
+UA,hydro discharge,direct,234.3,6,2017–2022,UA,"Electricity Maps, 2017 zone average; Electricity Maps, 2018 zone average; Electricity Maps, 2019 zone average; Electricity Maps, 2020 zone average; Electricity Maps, 2021 zone average; Electricity Maps, 2022 zone average"
+UA,hydro discharge,lifecycle,258.3,6,2017–2022,UA,"Electricity Maps, 2017 zone average; IPCC 2014; Electricity Maps, 2018 zone average; IPCC 2014; Electricity Maps, 2019 zone average; IPCC 2014; Electricity Maps, 2020 zone average; IPCC 2014; Electricity Maps, 2021 zone average; IPCC 2014; Electricity Maps, 2022 zone average; IPCC 2014"
+UA,unknown,direct,0.0,1,,UA,Wikipedia page for Renewable energy in Ukraine; Electricity Maps contrib issue number 1809
+UA,unknown,lifecycle,28.0,1,,UA,Wikipedia page for Renewable energy in Ukraine; Electricity Maps contrib issue number 1809

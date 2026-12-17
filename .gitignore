@@ -1,0 +1,14 @@
+# downloaded and computed data (rebuilt by the GitHub workflow; never commit tokens)
+data/raw/
+data/results/
+data/scenarios/
+data/swissgrid/_parsed.*
+data_demo/
+site/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/update.log
+data/update.lock
+data/update_state.json
