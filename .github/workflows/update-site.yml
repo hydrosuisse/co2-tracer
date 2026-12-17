@@ -111,6 +111,18 @@ jobs:
           echo "years=$Y" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", restore-keys: "entsoe-raw-" }
+      - name: Use uploaded data (release "data", file co2-data.zip) if nothing is cached yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(ls -A data/raw 2>/dev/null)" ]; then
+            if gh release download data --pattern "co2-data*.zip" --dir /tmp/bundle 2>/dev/null; then
+              for f in /tmp/bundle/co2-data*.zip; do unzip -q -o "$f" -d data; done
+              echo "Unpacked $(find data/raw -type f | wc -l) uploaded files"
+            else
+              echo "No uploaded data found: everything is downloaded from ENTSO-E"
+            fi
+          fi
       - name: Download missing data (token from the repository secret)
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}

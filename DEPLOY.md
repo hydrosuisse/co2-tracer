@@ -32,7 +32,12 @@ Pages serves everything compressed from its CDN.
 3. **Turn on Pages:** *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 4. Optional: put the Swissgrid workbooks (`EnergieUebersichtCH_<year>.xlsx`) into `data/swissgrid/` and commit
    them; the workflow then uses the metered 15-minute values and adds Swiss production missing from ENTSO-E.
-5. **First run:** *Actions → Update data and web page → Run workflow*, mode **full**. The first download of ten
+5. **Optional, saves hours: upload the data you already downloaded.**
+   `python -m tracer.pipeline bundle --out %USERPROFILE%\Desktop\co2-data.zip` packs `data/raw` (and
+   `data/swissgrid`) into one file. On github.com: *Releases → Draft a new release → Choose a tag: `data` →
+   Create new tag*, attach `co2-data.zip`, *Publish release*. The first full run unpacks it and only downloads
+   what is missing (at most 2 GB per file). The zip holds public data only, no token.
+6. **First run:** *Actions → Update data and web page → Run workflow*, mode **full**. The first download of ten
    years takes 1–3 hours. The page is then at `https://<user>.github.io/<repository>/`.
 
 ## Daily automatic update

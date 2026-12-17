@@ -331,7 +331,8 @@ def main(argv: list[str] | None = None) -> None:
     from .fetch import fetch
 
     ap = argparse.ArgumentParser(description="Swiss consumption-based CO2 intensity via European flow tracing")
-    ap.add_argument("command", choices=["fetch", "compute", "all", "status", "scenario", "grid", "web", "update"])
+    ap.add_argument("command", choices=["fetch", "compute", "all", "status", "scenario", "grid", "web", "update",
+                                        "bundle"])
     ap.add_argument("--years", default=f"{config.DEFAULT_YEARS[0]}-{config.DEFAULT_YEARS[-1]}",
                     help="e.g. 2016-2025 or 2024")
     ap.add_argument("--data", default="data")
@@ -379,6 +380,10 @@ def main(argv: list[str] | None = None) -> None:
                 continue
             print(f"variant {i}: {s_}")
             run(Path(a.data), have, s_, use_swissgrid=not a.no_swissgrid)
+        return
+    if a.command == "bundle":
+        from .bundle import bundle
+        bundle(Path(a.data), Path(a.out if a.out != "site" else "co2-data.zip"))
         return
     if a.command == "update":
         import json
