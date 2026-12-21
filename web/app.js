@@ -4,13 +4,28 @@
 "use strict";
 
 const TABS = ["intro", "overview", "explorer", "imports", "origin", "patterns", "marginal", "scenario", "factors",
-              "method", "refs"];
+              "method", "refs", "repro"];
+// Navigation groups: left pane on wide screens, wrapping rows on small screens.
+const NAV = [{ label: null, tabs: ["intro"] },
+             { label: "nav_m1", tabs: ["overview", "explorer", "imports", "origin", "patterns"] },
+             { label: "nav_m2", tabs: ["marginal"] },
+             { label: "nav_sc", tabs: ["scenario"] },
+             { label: "nav_methods", tabs: ["factors", "method", "refs", "repro"], methods: true }];
+const METHOD_TABS = NAV[4].tabs;
+const HEAD = { overview: "head_pool", explorer: "head_pool", imports: "head_pool", origin: "head_pool", patterns: "head_pool",
+               scenario: "head_pool", marginal: "head_marg" };
 const TAB_KEY = t_ => "tab_" + t_;
 const SETS = ["lifecycle", "direct"];
 const LINE = { lifecycle: "solid", direct: "dash" };
-const PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
-const MEASURE_COLOR = { cons: PALETTE[0], prod: PALETTE[2], marg: PALETTE[1], stat: PALETTE[6] };
-const SEQ = [[0, "#cce3fd"], [0.5, "#338ced"], [1, "#0e3d7e"]];
+// Hues derived from the hydrosuisse palette, checked for colour-vision separation; navy marks the main measure.
+const NAVY = "#00335D", TEAL = "#007896", MINT = "#B9E0D9";
+const PALETTE = ["#1F5E96", "#E08A2E", "#3E9E72", "#7C5BB0", "#19A7CC", "#B8A520", "#C4577A", "#8A9AA6"];
+const MEASURE_COLOR = { cons: NAVY, prod: "#3E9E72", marg: "#19A7CC", stat: "#E08A2E" };
+const SEQ = [[0, "#E3F2EF"], [0.5, "#3F9BB8"], [1, NAVY]];
+const LOGO = (dark = true, size = 38) => `<svg width="${size}" height="${size}" viewBox="0 0 46 46" aria-hidden="true">` +
+  `<path d="M6 34 C 14 34, 16 12, 23 12 S 32 30, 40 30" fill="none" stroke="${dark ? MINT : TEAL}" stroke-width="2.4"/>` +
+  `<circle cx="6" cy="34" r="4.5" fill="#63BC94"/><circle cx="23" cy="12" r="4.5" fill="#19BADE"/>` +
+  `<circle cx="40" cy="30" r="4.5" fill="${dark ? "#fff" : NAVY}"/></svg>`;
 const SEASON_MONTHS = { all: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], winter: [10, 11, 12, 1, 2, 3], summer: [4, 5, 6, 7, 8, 9] };
 const LOCALE = { de: "de-CH", fr: "fr-CH", en: "en-GB" };
 const UNIT = { de: ["g CO₂-eq/kWh", "kt CO₂-eq"], fr: ["g CO₂-éq./kWh", "kt CO₂-éq."], en: ["g CO₂-eq/kWh", "kt CO₂-eq"] };
@@ -63,11 +78,13 @@ function md(text) {
 }
 const h2 = s => el("h2", {}, s), h3 = s => el("h3", {}, s), cap = s => el("p", { class: "caption" }, s);
 function kpi(label, value, sub, good = false) {
-  return el("div", { class: "kpi" }, el("div", { class: "lab" }, label), el("div", { class: "val" }, value),
+  const i = String(value).indexOf(" "), big = i > 0 ? String(value).slice(0, i) : value, unit = i > 0 ? String(value).slice(i + 1) : "";
+  return el("div", { class: "kpi" }, el("div", { class: "lab" }, label),
+            el("div", { class: "val" }, big, unit ? el("span", { class: "unit" }, " " + unit) : null),
             sub ? el("div", { class: "sub" + (good ? " good" : "") }, sub) : null);
 }
 function table(head, body, { scroll = false, txtCols = [] } = {}) {
-  const tb = el("table", { class: "t" }, el("thead", {}, el("tr", {}, head.map(h => el("th", {}, h)))),
+  const tb = el("table", { class: "t" }, el("thead", {}, el("tr", {}, head.map((h, i) => el("th", txtCols.includes(i) ? { class: "txt" } : {}, h)))),
                 el("tbody", {}, body.map(r => el("tr", {}, r.map((c, i) => el("td", txtCols.includes(i) ? { class: "txt" } : {}, c))))));
   return scroll ? el("div", { class: "scroll" }, tb) : tb;
 }
@@ -116,48 +133,92 @@ function syncURL() {
   u.searchParams.set("lang", state.lang); u.searchParams.set("tab", state.tab);
   history.replaceState(null, "", u);
 }
+function go(tab) { state.tab = tab; frame(); render(); syncURL(); window.scrollTo(0, 0); }
+function yearsLabel(ys = [...state.years].sort((p, q) => p - q)) {
+  const parts = []; let i = 0;
+  while (i < ys.length) { let j = i; while (j + 1 < ys.length && ys[j + 1] === ys[j] + 1) j++;
+    parts.push(j > i ? `${ys[i]}–${ys[j]}` : String(ys[i])); i = j + 1; }
+  return parts.join(", ");
+}
+function navInto(box, mobile) {
+  box.innerHTML = "";
+  for (const g of NAV) {
+    const grp = el("div", { class: "grp" + (g.methods ? " methods" : "") });
+    if (g.label) grp.append(el("div", { class: "glab" }, t(g.label)));
+    for (const k of g.tabs) grp.append(el("button", { class: (k === state.tab ? "on" : "") + (g.methods ? " desk" : ""),
+      "aria-current": k === state.tab ? "page" : "false", onclick: () => go(k) }, t(TAB_KEY(k))));
+    // small screens: one entry for the whole method section, its four parts become sub-tabs on the page
+    if (g.methods) grp.append(el("button", { class: "mob" + (METHOD_TABS.includes(state.tab) ? " on" : ""),
+      onclick: () => go(METHOD_TABS.includes(state.tab) ? state.tab : "factors") }, t("nav_methods")));
+    box.append(grp);
+  }
+}
+function yearsDropdown() {
+  const box = document.getElementById("years-dd"), wasOpen = !!box.querySelector(".menu:not([hidden])");
+  box.innerHTML = "";
+  const btn = el("button", { "aria-haspopup": "true", "aria-expanded": String(wasOpen) }, `${t("years_btn")} ${yearsLabel()}`);
+  const menu = el("div", { class: "menu", ...(wasOpen ? {} : { hidden: "" }) });
+  const apply = () => { frame(); render(); };
+  menu.append(el("div", { class: "years" }, META.years.map(y => el("label", {},
+    el("input", { type: "checkbox", ...(state.years.has(y) ? { checked: "" } : {}), onchange: e => {
+      if (e.target.checked) state.years.add(y); else if (state.years.size > 1) state.years.delete(y); else e.target.checked = true;
+      apply(); } }), String(y)))),
+    el("div", { class: "quick" },
+      el("button", { class: "link", onclick: () => { state.years = new Set(META.years); apply(); } }, t("years_all")),
+      el("button", { class: "link", onclick: () => { state.years = new Set([META.years[META.years.length - 1]]); apply(); } }, t("years_latest"))));
+  btn.addEventListener("click", () => { const open = menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
+  box.append(btn, menu);
+}
+document.addEventListener("click", e => { const dd = document.getElementById("years-dd");
+  if (dd && !dd.contains(e.target)) { const m = dd.querySelector(".menu"); if (m) m.hidden = true; } });
 function frame() {
-  document.title = t("title");
+  document.title = `${t("brand")} · ${t("title")}`;
   document.getElementById("title").textContent = t("title");
-  const lang = document.getElementById("lang"); lang.innerHTML = "";
-  for (const l of ["de", "fr", "en"]) lang.append(el("button", { class: l === state.lang ? "on" : "", onclick: () => setLang(l) }, l.toUpperCase()));
-  document.getElementById("years-label").textContent = t("years_analyse");
-  const ys = document.getElementById("years"); ys.innerHTML = "";
-  for (const y of META.years) ys.append(el("button", { class: state.years.has(y) ? "on" : "", onclick: () => {
-    if (state.years.has(y) && state.years.size > 1) state.years.delete(y); else state.years.add(y); frame(); render(); } }, String(y)));
-  document.getElementById("season-label").textContent = t("season");
+  for (const b of document.querySelectorAll("[data-brand]"))
+    b.innerHTML = `${LOGO(true)}<span>CO<span style="font-size:.65em">₂</span>-<span class="tr">tracer</span></span>`;
+  for (const lang of document.querySelectorAll(".lang")) { lang.innerHTML = "";
+    for (const l of ["de", "fr", "en"]) lang.append(el("button", { class: l === state.lang ? "on" : "", onclick: () => setLang(l) }, l.toUpperCase())); }
+  yearsDropdown();
   const sb = document.getElementById("season"); sb.innerHTML = "";
+  sb.setAttribute("aria-label", t("season"));
   for (const s of ["all", "winter", "summer"]) sb.append(el("button", { class: s === state.season ? "on" : "",
     onclick: () => { state.season = s; frame(); render(); } }, t("season_" + s)));
-  document.getElementById("season-box").style.display = state.tab === "scenario" ? "none" : "";
-  const ysel = [...state.years].sort();
-  const season = state.tab === "scenario" ? "winter" : state.season;
-  document.getElementById("subtitle").textContent = t("subtitle", { a: ysel[0], b: ysel[ysel.length - 1], season: t("season_" + season) });
-  const tabs = document.getElementById("tabs"); tabs.innerHTML = "";
-  for (const k of TABS) tabs.append(el("button", { class: k === state.tab ? "on" : "", role: "tab",
-    onclick: () => { state.tab = k; frame(); render(); syncURL(); } }, t(TAB_KEY(k))));
+  sb.style.display = state.tab === "scenario" ? "none" : "";
+  navInto(document.getElementById("nav-side"), false);
+  navInto(document.getElementById("nav-top"), true);
   const dt = v => v ? new Date(v).toLocaleString(LOCALE[state.lang], { dateStyle: "medium", timeStyle: "short" }) : "–";
-  document.getElementById("footer").textContent = `${t("data_status", { until: dt(META.data_until), checked: dt(META.last_check || META.generated) })}` +
-    ` · ${t("tab_refs")}: ENTSO-E, Swissgrid, Electricity Maps`;
+  const foot = document.getElementById("footer"); foot.innerHTML = "";
+  foot.append(`${t("data_status", { until: dt(META.data_until), checked: dt(META.last_check || META.generated) })} · `,
+              el("button", { class: "link", onclick: () => go("factors") }, t("nav_methods")), " · ENTSO-E, Swissgrid, Electricity Maps");
+}
+function pageHead() {
+  const nodes = [];
+  if (METHOD_TABS.includes(state.tab)) {
+    nodes.push(el("h2", { class: "page" }, t("nav_methods")),
+               el("div", { class: "subtabs mob-only" }, METHOD_TABS.map(k => el("button", { class: k === state.tab ? "on" : "", onclick: () => go(k) }, t(TAB_KEY(k))))));
+  } else if (HEAD[state.tab]) {
+    const season = state.tab === "scenario" ? "winter" : state.season;
+    nodes.push(el("h2", { class: "page" }, t(HEAD[state.tab], { years: yearsLabel(), season: t("season_" + season) })));
+  }
+  return nodes;
 }
 async function render() {
   const main = document.getElementById("main");
   main.innerHTML = ""; main.append(el("p", { class: "muted" }, t("loading")));
   try {
     const node = await RENDER[state.tab]();
-    main.innerHTML = ""; main.append(node);
+    main.innerHTML = ""; main.append(...pageHead(), node);
   } catch (e) {
     console.error(e); main.innerHTML = ""; main.append(el("p", {}, String(e)));
   }
 }
 function linkTo(tab, labelKey) {
-  return el("p", {}, el("button", { class: "link", onclick: () => { state.tab = tab; frame(); render(); syncURL(); window.scrollTo(0, 0); } },
-                        "ⓘ " + t(labelKey)));
+  return el("p", {}, el("button", { class: "link", onclick: () => go(tab) }, "ⓘ " + t(labelKey)));
 }
 
 // ------------------------------------------------------------------ shared: top strip with both factor sets
 function topStrip(a, label) {
-  return el("div", {}, el("p", {}, el("strong", {}, t("top_strip", { period: label }))), el("div", { class: "kpis" },
+  return el("div", {}, el("div", { class: "kpis" },
     kpi(t("top_lc"), `${num(a.int_cons__lifecycle)} ${GU()}`, t("top_prod", { v: num(a.int_prod__lifecycle) })),
     kpi(t("top_direct"), `${num(a.int_cons__direct)} ${GU()}`, t("top_prod", { v: num(a.int_prod__direct) }))));
 }
@@ -187,7 +248,7 @@ function example() {
 }
 function icolor(g) {
   const x = Math.min(Math.max(g / 400, 0), 1);
-  const stops = [[0, [204, 227, 253]], [0.5, [51, 140, 237]], [1, [14, 61, 126]]];
+  const stops = [[0, [227, 242, 239]], [0.5, [63, 155, 184]], [1, [0, 51, 93]]];
   const i = x <= 0.5 ? 0 : 1, a = stops[i], b = stops[i + 1], f = (x - a[0]) / (b[0] - a[0]);
   const c = a[1].map((v, k) => Math.round(v + f * (b[1][k] - v)));
   return `rgb(${c.join(",")})`;
@@ -214,7 +275,7 @@ function introMap(step) {
     const [ll, lo, pos] = EX_LABEL[a + "-" + b];
     const label = `${gw} GW` + (g !== null && step >= 4 ? ` · ${num(g)} g` : "");
     data.push({ type: "scattergeo", lat: [ll], lon: [lo], mode: "text", text: [`<b>${label}</b>`], showlegend: false,
-      hoverinfo: "skip", textfont: { size: 13, color: "#1f1f1f" }, textposition: pos });
+      hoverinfo: "skip", textfont: { size: 13, color: NAVY }, textposition: pos });
   }
   const zs = Object.keys(EX_NODES), cols = [], texts = [];
   for (const z of zs) {
@@ -225,13 +286,13 @@ function introMap(step) {
   }
   data.push({ type: "scattergeo", lat: zs.map(z => EX_NODES[z].lat), lon: zs.map(z => EX_NODES[z].lon), mode: "markers+text",
     text: texts, textposition: zs.map(z => EX_NODE_POS[z]), hoverinfo: "skip", showlegend: false,
-    textfont: { size: 12, color: "#1f1f1f" },
+    textfont: { size: 12, color: NAVY },
     marker: { size: zs.map(z => nodeSize(z, step, ex)), color: cols, cmin: 0, cmax: 400, colorscale: SEQ, opacity: 0.9,
               line: { width: 2, color: "white" }, colorbar: { title: { text: t("intensity_legend") }, thickness: 12, len: 0.6 } } });
   return chart(data, { height: 520, margin: { l: 0, r: 0, t: 0, b: 0 }, hovermode: false,
     geo: { scope: "europe", projection: { type: "mercator" }, lataxis: { range: [40.5, 53.5] }, lonaxis: { range: [-2.5, 17.5] },
            showcountries: true, countrycolor: "#bdbdbd", showcoastlines: true, coastlinecolor: "#bdbdbd", showland: true,
-           landcolor: "#f6f6f4", showocean: true, oceancolor: "#eef4fb", showframe: false, resolution: 50 } },
+           landcolor: "#F7FAF9", showocean: true, oceancolor: "#EAF4F7", showframe: false, resolution: 50 } },
     520, { topojsonURL: "static/topojson/", scrollZoom: false });
 }
 function poolBars(step) {
@@ -260,7 +321,7 @@ function meritChart() {
       hovertemplate: `${nm}: ${caps[i]} GW · ${cost[i]} €/MWh<extra></extra>` }; });
   return chart(data, { bargap: 0, hovermode: "closest", margin: { l: 60, r: 10, t: 50, b: 50 },
     xaxis: { title: { text: t("merit_x") }, range: [0, 86], showgrid: false }, yaxis: { title: { text: t("merit_y") }, range: [0, 200], gridcolor: "#ececec" },
-    shapes: [{ type: "line", x0: demand, x1: demand, y0: 0, y1: 1, yref: "paper", line: { color: "#1f1f1f", width: 2, dash: "dash" } },
+    shapes: [{ type: "line", x0: demand, x1: demand, y0: 0, y1: 1, yref: "paper", line: { color: NAVY, width: 2, dash: "dash" } },
              { type: "line", x0: 0, x1: 1, xref: "paper", y0: cost[marg], y1: cost[marg], line: { color: "#5a5a5a", width: 1.5, dash: "dot" } }],
     annotations: [{ x: demand, y: 1.04, yref: "paper", text: t("merit_demand"), showarrow: false },
                   { x: 0.01, xref: "paper", xanchor: "left", y: cost[marg] + 8, text: t("merit_price"), showarrow: false }] }, 420);
@@ -273,7 +334,8 @@ async function renderIntro() {
     box.innerHTML = "";
     const steps = el("div", { class: "steps" }, titles.map((ti, i) => el("button", { class: state.step === i + 1 ? "on" : "",
       onclick: () => { state.step = i + 1; draw(); } }, `${i + 1} · ${ti}`)));
-    const right = el("div", {}, h3(`${t("intro_step")} ${state.step} · ${titles[state.step - 1]}`), md(t("step_text_" + state.step)));
+    const right = el("div", {}, h3(`${t("intro_step")} ${state.step} · ${titles[state.step - 1]}`), md(t("step_text_" + state.step)),
+                     el("div", { class: "calc" }, el("div", { class: "h" }, t("calc_h")), md(t("step_calc_" + state.step))));
     const pb = poolBars(state.step);
     if (pb) right.append(cap(t("pool_bar_title")), pb);
     right.append(el("div", { class: "nav2" },
@@ -451,7 +513,7 @@ async function renderPatterns() {
 // ------------------------------------------------------------------ marginal view
 async function renderMarginal() {
   const m = selected(await monthly()), a = ratios(sum(m)), ms = byMonth(m), x = ms.map(monthDate);
-  const root = el("div", {}, h2(t("src_h_marg")), topStrip(a, periodLabel()), md(t("marg_short")), linkTo("intro", "intro_merit_h"));
+  const root = el("div", {}, topStrip(a, periodLabel()), md(t("marg_short")), linkTo("intro", "intro_merit_h"));
   root.append(chart(["cons", "marg", "stat"].flatMap(k => linesBoth(x, ms, `int_${k}__{s}`, t("m_" + k), MEASURE_COLOR[k])),
                     { yaxis: { title: { text: GU() }, gridcolor: "#ececec" } }), cap(t("both_sets_note") + " " + t("marg_caption")));
   const mef = rows(await getJSON("mef.json")).filter(r => state.years.has(r.year) && (state.season === "all" || r.season === state.season));
@@ -600,6 +662,7 @@ async function renderMethod() {
                   md(t("method_math")), h2(t("src_h_marg")), md(t("marginal_intro")), h2(t("src_h_sc")), md(t("sc_intro")),
                   md(t("sc_options_text")), h2(t("src_h_assumptions")), md(t("limitations_text")), md("- " + t("sc_caveat")),
                   linkTo("refs", "tab_refs"));
+  root.append(linkTo("repro", "repl_h"));
   const Q = await getJSON("quality.json"), q = rows(Q.years).filter(r => state.years.has(r.year));
   const maxN = Math.max(...q.map(r => r.n));
   root.append(h2(t("data_quality")), table([t("col_year"), t("q_ch_gen"), t("q_ch_flow"), t("q_deficit"), t("q_unknown"), t("q_zones")],
@@ -621,9 +684,20 @@ async function renderRefs() {
   return root;
 }
 
+async function renderRepro() {
+  const root = el("div", {}, el("h3", {}, t("repl_h")));
+  const left = el("div");
+  if (META.replication) left.append(md(t("repl_text", { month: META.replication.month })),
+    el("p", {}, el("a", { class: "btn primary", href: META.replication.file, download: "" }, t("repl_link"))));
+  else left.append(el("p", { class: "note" }, t("loading")));
+  const [c1, c2, c3] = t("repro_cols").split("|");
+  left.append(table([c1, c2, c3], t("repro_steps").split(";").map((r, i) => [String(i + 1), ...r.split("|")]), { txtCols: [1, 2] }));
+  root.append(el("div", { class: "grid-repro" }, left, el("div", { class: "box" }, el("div", { class: "h" }, t("repro_how_h")), md(t("repro_how")))));
+  return root;
+}
 const RENDER = { intro: renderIntro, overview: renderOverview, explorer: renderExplorer, imports: renderImports,
                  origin: renderOrigin, patterns: renderPatterns, marginal: renderMarginal, scenario: renderScenario,
-                 factors: renderFactors, method: renderMethod, refs: renderRefs };
+                 factors: renderFactors, method: renderMethod, refs: renderRefs, repro: renderRepro };
 
 // ------------------------------------------------------------------ start
 async function start() {

@@ -93,6 +93,15 @@ plus small plants ENTSO-E doesn't report) is added as "unknown" with Electricity
 Without these files, that part of Swiss production is missing. If the parser can't read a file (Swissgrid has changed headers before),
 the tracer skips it and logs a warning.
 
+### Replication in R
+
+`python -m tracer.pipeline replication --month 2025-01 --out co2_reproduction_2025-01.zip` writes a package with one
+month of raw ENTSO-E data (.rds) and `reproduction.R`, a step-by-step R script (English comments, no own functions; uses dplyr, tidyr,
+zoo and ggplot2) that recomputes the preparation of the raw data, the netting of border flows, the pool rule for all of
+Europe, emissions, intensities and the merit-order view, and compares every step with the Python results. The web
+export puts this package (latest complete January) under `downloads/` and links it in the methodology tab; the local
+app builds it for any month on the same tab.
+
 ### Daily automatic update
 
 `python -m tracer.pipeline update` fetches what is new (current year; in January also the previous one) and traces

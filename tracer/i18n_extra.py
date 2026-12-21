@@ -3,6 +3,26 @@ emission-factor tables and the reference list (APA 6th edition)."""
 from __future__ import annotations
 
 EXTRA = {
+    "repl_h": {"de": "Die Berechnung in R reproduzieren", "fr": "Reproduire le calcul en R", "en": "Reproduce the calculation in R"},
+    "repl_text": {
+        "de": "Ein Paket mit den ENTSO-E-Rohdaten eines Monats (Format .rds) und einem R-Skript (englisch kommentiert, mit "
+              "dplyr, tidyr, zoo und ggplot2), das alle Schritte der Methode 1 und der Merit-Order-Sicht (Methode 2) nachrechnet: Aufbereitung der "
+              "Rohdaten, Saldierung der Grenzflüsse, Pool-Regel für ganz Europa je Viertelstunde, Emissionen und "
+              "Intensitäten. Nach jedem Schritt vergleicht das Skript sein Ergebnis mit dem der App "
+              "(«OK» oder «DEVIATION») und zeichnet beide Verläufe. Monat im Paket: {month}.",
+        "fr": "Un paquet contenant les données brutes ENTSO-E d'un mois (format .rds) et un script R (commenté en anglais, avec "
+              "dplyr, tidyr, zoo et ggplot2) qui refait toutes les étapes de la méthode 1 et de la vue selon l'ordre de mérite "
+              "(méthode 2) : préparation des données brutes, compensation des flux aux frontières, règle du pool pour "
+              "toute l'Europe à chaque quart d'heure, émissions et intensités. Après chaque étape, le script compare "
+              "son résultat à celui de l'application (« OK » ou « DEVIATION ») et trace les deux courbes. Mois du paquet : {month}.",
+        "en": "A package with one month of raw ENTSO-E data (.rds format) and an R script (English comments; dplyr, "
+              "tidyr, zoo and ggplot2) that recomputes every step of method 1 and of the merit-order view (method 2): preparing the raw data, "
+              "netting the border flows, the pool rule for all of Europe in every quarter-hour, emissions and "
+              "intensities. After each step the script compares its result with the app's (\"OK\" or "
+              "\"DEVIATION\") and plots both. Month in the package: {month}."},
+    "repl_link": {"de": "Paket herunterladen (.zip)", "fr": "Télécharger le paquet (.zip)", "en": "Download the package (.zip)"},
+    "repl_build": {"de": "Paket erstellen", "fr": "Créer le paquet", "en": "Build the package"},
+    "repl_month": {"de": "Monat", "fr": "Mois", "en": "Month"},
     "data_status": {"de": "Daten bis {until} · zuletzt geprüft {checked} · tägliche Aktualisierung",
                     "fr": "Données jusqu'au {until} · dernière vérification {checked} · mise à jour quotidienne",
                     "en": "Data until {until} · last checked {checked} · updated daily"},
@@ -620,3 +640,167 @@ REFS = {
         "Snowflake. (n.d.). *Streamlit* [Computer software]. Retrieved from https://streamlit.io",
     ],
 }
+
+# ---------------------------------------------------------------------------------------------------------------
+# Redesign (navigation by method, headings per tab, calculation boxes in the introduction, reproduction tab)
+EXTRA.update({
+    "brand": {"de": "CO₂-tracer", "fr": "CO₂-tracer", "en": "CO₂-tracer"},
+    "nav_m1": {"de": "Methode 1 · Pooling", "fr": "Méthode 1 · Pool", "en": "Method 1 · Pooling"},
+    "nav_m2": {"de": "Methode 2 · Merit-Order", "fr": "Méthode 2 · Ordre de mérite", "en": "Method 2 · Merit order"},
+    "nav_sc": {"de": "Szenario", "fr": "Scénario", "en": "Scenario"},
+    "nav_methods": {"de": "Methode & Daten", "fr": "Méthode et données", "en": "Method & data"},
+    "tab_explorer": {"de": "Viertelstunden", "fr": "Quarts d'heure", "en": "Quarter-hours"},
+    "tab_origin": {"de": "Herkunft", "fr": "Origine", "en": "Origin"},
+    "tab_patterns": {"de": "Tages- & Saisonmuster", "fr": "Profils jour et saison", "en": "Daily & seasonal patterns"},
+    "tab_scenario": {"de": "Winterstrom", "fr": "Électricité d'hiver", "en": "Winter power"},
+    "tab_repro": {"de": "Reproduktion", "fr": "Reproduction", "en": "Reproduction"},
+    "head_pool": {"de": "Verbrauchsmix Schweiz, {years} · {season} · Pooling",
+                  "fr": "Mix de consommation suisse, {years} · {season} · Pool",
+                  "en": "Swiss consumption mix, {years} · {season} · Pooling"},
+    "head_marg": {"de": "Verbrauchsmix Schweiz, {years} · {season} · Merit Order/Marginal",
+                  "fr": "Mix de consommation suisse, {years} · {season} · Ordre de mérite/marginal",
+                  "en": "Swiss consumption mix, {years} · {season} · Merit order/marginal"},
+    "years_btn": {"de": "Jahre", "fr": "Années", "en": "Years"},
+    "years_all": {"de": "Alle", "fr": "Toutes", "en": "All"},
+    "years_latest": {"de": "Nur das letzte", "fr": "Seulement la dernière", "en": "Latest only"},
+    "calc_h": {"de": "Rechnung", "fr": "Calcul", "en": "Calculation"},
+    "step_text_3": {
+        "de": "Alles, was in der Schweiz ins Netz kommt, mischt sich in einem **Pool**. Elektronen lassen sich nicht "
+              "markieren; die Pool-Regel nimmt deshalb an, dass jede kWh, die den Pool verlässt, dieselbe Mischung hat. "
+              "Der Pool ist gut dreimal so CO₂-intensiv wie die Schweizer Produktion allein.",
+        "fr": "Tout ce qui entre dans le réseau suisse se mélange dans un **pool**. On ne peut pas marquer les électrons ; "
+              "la règle du pool suppose donc que chaque kWh qui quitte le pool a le même mélange. Le pool est plus de "
+              "trois fois plus intensif en CO₂ que la seule production suisse.",
+        "en": "Everything entering the Swiss grid mixes in a **pool**. Electrons cannot be labelled, so the pool rule "
+              "assumes that every kWh leaving the pool has the same mix. The pool is over three times as CO₂-intensive "
+              "as Swiss production alone."},
+    "step_text_5": {
+        "de": "In Italien wiederholt sich dasselbe: eigene Produktion, Strom aus der Schweiz (mit der Schweizer Mischung) "
+              "und Strom direkt aus Frankreich mischen sich im italienischen Pool. Der Strom aus der Schweiz bringt seine "
+              "französischen und deutschen Anteile mit; so gelangt deutscher Kohlestrom rechnerisch auch nach Italien.",
+        "fr": "En Italie, le même principe s'applique : la production propre, l'électricité venant de Suisse (avec le "
+              "mélange suisse) et celle venant directement de France se mélangent dans le pool italien. L'électricité "
+              "venant de Suisse apporte ses parts française et allemande ; le charbon allemand arrive ainsi aussi, en "
+              "compte, en Italie.",
+        "en": "Italy works the same way: own production, power from Switzerland (with the Swiss mix) and power directly "
+              "from France mix in the Italian pool. Power from Switzerland brings its French and German shares along, so "
+              "German coal power also reaches Italy in the accounts."},
+    "step_calc_1": {
+        "de": "*Intensität eines Landes* = Σ (Produktion je Technologie × Emissionsfaktor) / Σ Produktion\n\n"
+              "*Emissionen* = Produktion × Intensität (1 GW × 1 g/kWh = 1 t CO₂-eq pro Stunde):  \n"
+              "Schweiz 6 × 30 = **180 t/h** · Frankreich 50 × 40 = **2000 t/h** · Deutschland 60 × 400 = **24 000 t/h** · "
+              "Italien 30 × 330 = **9900 t/h**",
+        "fr": "*Intensité d'un pays* = Σ (production par technologie × facteur d'émission) / Σ production\n\n"
+              "*Émissions* = production × intensité (1 GW × 1 g/kWh = 1 t CO₂-éq. par heure) :  \n"
+              "Suisse 6 × 30 = **180 t/h** · France 50 × 40 = **2000 t/h** · Allemagne 60 × 400 = **24 000 t/h** · "
+              "Italie 30 × 330 = **9900 t/h**",
+        "en": "*Intensity of a country* = Σ (production per technology × emission factor) / Σ production\n\n"
+              "*Emissions* = production × intensity (1 GW × 1 g/kWh = 1 t CO₂-eq per hour):  \n"
+              "Switzerland 6 × 30 = **180 t/h** · France 50 × 40 = **2000 t/h** · Germany 60 × 400 = **24 000 t/h** · "
+              "Italy 30 × 330 = **9900 t/h**"},
+    "step_calc_2": {
+        "de": "*Netto je Grenze* = Fluss A → B − Fluss B → A, z. B. 3,5 GW Frankreich → Schweiz und 0,5 GW zurück = "
+              "**3 GW** netto\n\n"
+              "*Importe Schweiz* = 3 + 2 = **5 GW** · *Exporte Schweiz* = **4 GW** · *Saldo* = 5 − 4 = **+1 GW**",
+        "fr": "*Net par frontière* = flux A → B − flux B → A, p. ex. 3,5 GW France → Suisse et 0,5 GW en retour = "
+              "**3 GW** net\n\n"
+              "*Importations Suisse* = 3 + 2 = **5 GW** · *Exportations Suisse* = **4 GW** · *Solde* = 5 − 4 = **+1 GW**",
+        "en": "*Net per border* = flow A → B − flow B → A, e.g. 3.5 GW France → Switzerland and 0.5 GW back = "
+              "**3 GW** net\n\n"
+              "*Swiss imports* = 3 + 2 = **5 GW** · *Swiss exports* = **4 GW** · *Balance* = 5 − 4 = **+1 GW**"},
+    "step_calc_3": {
+        "de": "*Durchsatz* $T_{CH}$ = Produktion + Importe = 6 + 3 + 2 = **11 GW**\n\n"
+              "*Emissionen im Pool* = 6 × 30 + 3 × 40 + 2 × 400 = 180 + 120 + 800 = **1100 t/h**\n\n"
+              "*Intensität des Pools* = 1100 / 11 = **100 g CO₂-eq/kWh**\n\n"
+              "*Anteile*: Schweiz 6/11 = 55 %, Frankreich 3/11 = 27 %, Deutschland 2/11 = 18 %",
+        "fr": "*Débit* $T_{CH}$ = production + importations = 6 + 3 + 2 = **11 GW**\n\n"
+              "*Émissions dans le pool* = 6 × 30 + 3 × 40 + 2 × 400 = 180 + 120 + 800 = **1100 t/h**\n\n"
+              "*Intensité du pool* = 1100 / 11 = **100 g CO₂-éq./kWh**\n\n"
+              "*Parts* : Suisse 6/11 = 55 %, France 3/11 = 27 %, Allemagne 2/11 = 18 %",
+        "en": "*Throughput* $T_{CH}$ = production + imports = 6 + 3 + 2 = **11 GW**\n\n"
+              "*Emissions in the pool* = 6 × 30 + 3 × 40 + 2 × 400 = 180 + 120 + 800 = **1100 t/h**\n\n"
+              "*Pool intensity* = 1100 / 11 = **100 g CO₂-eq/kWh**\n\n"
+              "*Shares*: Switzerland 6/11 = 55 %, France 3/11 = 27 %, Germany 2/11 = 18 %"},
+    "step_calc_4": {
+        "de": "*Export nach Italien* = 4 GW × (6/11, 3/11, 2/11) = **2,2 GW** Schweiz + **1,1 GW** Frankreich + "
+              "**0,7 GW** Deutschland, zu 100 g → 400 t/h\n\n"
+              "*Verbrauch Schweiz* = 11 − 4 = **7 GW** zu 100 g → **700 t/h**\n\n"
+              "*Re-exportierte Importe* = 4 × 5/11 = 1,8 GW von 5 GW = **36 %**",
+        "fr": "*Exportation vers l'Italie* = 4 GW × (6/11, 3/11, 2/11) = **2,2 GW** Suisse + **1,1 GW** France + "
+              "**0,7 GW** Allemagne, à 100 g → 400 t/h\n\n"
+              "*Consommation Suisse* = 11 − 4 = **7 GW** à 100 g → **700 t/h**\n\n"
+              "*Importations réexportées* = 4 × 5/11 = 1,8 GW sur 5 GW = **36 %**",
+        "en": "*Export to Italy* = 4 GW × (6/11, 3/11, 2/11) = **2.2 GW** Switzerland + **1.1 GW** France + "
+              "**0.7 GW** Germany, at 100 g → 400 t/h\n\n"
+              "*Swiss consumption* = 11 − 4 = **7 GW** at 100 g → **700 t/h**\n\n"
+              "*Re-exported imports* = 4 × 5/11 = 1.8 GW of 5 GW = **36 %**"},
+    "step_calc_5": {
+        "de": "*Durchsatz* $T_{IT}$ = 30 + 4 + 2 = **36 GW**\n\n"
+              "*Emissionen* = 30 × 330 + 4 × 100 + 2 × 40 = 9900 + 400 + 80 = **10 380 t/h**\n\n"
+              "*Intensität* = 10 380 / 36 = **288 g CO₂-eq/kWh**",
+        "fr": "*Débit* $T_{IT}$ = 30 + 4 + 2 = **36 GW**\n\n"
+              "*Émissions* = 30 × 330 + 4 × 100 + 2 × 40 = 9900 + 400 + 80 = **10 380 t/h**\n\n"
+              "*Intensité* = 10 380 / 36 = **288 g CO₂-éq./kWh**",
+        "en": "*Throughput* $T_{IT}$ = 30 + 4 + 2 = **36 GW**\n\n"
+              "*Emissions* = 30 × 330 + 4 × 100 + 2 × 40 = 9900 + 400 + 80 = **10,380 t/h**\n\n"
+              "*Intensity* = 10,380 / 36 = **288 g CO₂-eq/kWh**"},
+    "step_calc_6": {
+        "de": "*Für jedes Land n*: Durchsatz × Intensität = eigene Emissionen + Σ Importe × Intensität des Herkunftslandes, "
+              "also $T_n x_n = G_n g_n + \\sum_m F_{m \\to n} x_m$\n\n"
+              "*In Matrixform*: $(I - A)\\,X = G$ mit $A_{nm} = F_{m \\to n} / T_m$, für rund 40 Länder gleichzeitig\n\n"
+              "*Im Beispiel* ergibt das System wieder **100 g** für die Schweiz und **288 g** für Italien; die App löst es "
+              "35 040-mal pro Jahr (jede Viertelstunde).",
+        "fr": "*Pour chaque pays n* : débit × intensité = émissions propres + Σ importations × intensité du pays "
+              "d'origine, soit $T_n x_n = G_n g_n + \\sum_m F_{m \\to n} x_m$\n\n"
+              "*Sous forme matricielle* : $(I - A)\\,X = G$ avec $A_{nm} = F_{m \\to n} / T_m$, pour la quarantaine de "
+              "pays à la fois\n\n"
+              "*Dans l'exemple*, le système redonne **100 g** pour la Suisse et **288 g** pour l'Italie ; l'application "
+              "le résout 35 040 fois par an (chaque quart d'heure).",
+        "en": "*For every country n*: throughput × intensity = own emissions + Σ imports × intensity of the country of "
+              "origin, i.e. $T_n x_n = G_n g_n + \\sum_m F_{m \\to n} x_m$\n\n"
+              "*In matrix form*: $(I - A)\\,X = G$ with $A_{nm} = F_{m \\to n} / T_m$, for about 40 countries at once\n\n"
+              "*In the example* the system again gives **100 g** for Switzerland and **288 g** for Italy; the app solves "
+              "it 35,040 times a year (every quarter-hour)."},
+    "repl_text": {
+        "de": "Ein Paket mit den ENTSO-E-Rohdaten eines Monats (.rds) und einem R-Skript (englisch kommentiert; dplyr, "
+              "tidyr, zoo und ggplot2), das jeden Schritt von Methode 1 und der Merit-Order-Sicht (Methode 2) nachrechnet "
+              "und nach jedem Schritt mit der App vergleicht. Monat im Paket: {month}.",
+        "fr": "Un paquet contenant les données brutes ENTSO-E d'un mois (.rds) et un script R (commenté en anglais ; dplyr, "
+              "tidyr, zoo et ggplot2) qui refait chaque étape de la méthode 1 et de la vue selon l'ordre de mérite "
+              "(méthode 2) et compare le résultat à l'application après chaque étape. Mois du paquet : {month}.",
+        "en": "A package with one month of raw ENTSO-E data (.rds) and an R script (English comments; dplyr, tidyr, zoo "
+              "and ggplot2) that recomputes every step of method 1 and of the merit-order view (method 2) and compares "
+              "the result with the app after each step. Month in the package: {month}."},
+    "repro_how_h": {"de": "So geht's", "fr": "Mode d'emploi", "en": "How to"},
+    "repro_how": {
+        "de": "1. Zip entpacken.\n2. `reproduction.R` in RStudio (oder R ≥ 4.1) öffnen.\n"
+              "3. Arbeitsverzeichnis auf den entpackten Ordner setzen.\n"
+              "4. Abschnittweise ausführen (Ctrl+Enter) oder alles auf einmal: `source(\"reproduction.R\", echo = TRUE)`.",
+        "fr": "1. Décompresser le zip.\n2. Ouvrir `reproduction.R` dans RStudio (ou R ≥ 4.1).\n"
+              "3. Définir le répertoire de travail sur le dossier décompressé.\n"
+              "4. Exécuter section par section (Ctrl+Entrée) ou tout d'un coup : `source(\"reproduction.R\", echo = TRUE)`.",
+        "en": "1. Unzip the package.\n2. Open `reproduction.R` in RStudio (or R ≥ 4.1).\n"
+              "3. Set the working directory to the unzipped folder.\n"
+              "4. Run it section by section (Ctrl+Enter) or all at once: `source(\"reproduction.R\", echo = TRUE)`."},
+    "repro_cols": {"de": "Schritt|Was gerechnet wird|Verglichen mit", "fr": "Étape|Ce qui est calculé|Comparé à",
+                   "en": "Step|What is computed|Compared with"},
+    "repro_steps": {
+        "de": "Erzeugung auf das 15-Minuten-Raster bringen|aufbereitete Erzeugung;"
+              "Grenzflüsse saldieren (ggf. mit Swissgrid)|Netto-Flüsse;"
+              "Emissionsfaktoren je Land und Technologie|–;"
+              "Pool-Regel für ganz Europa je Viertelstunde|jede Viertelstunde;"
+              "Marginale Sicht nach Merit-Order|jede Viertelstunde;"
+              "Monatswerte|Monat",
+        "fr": "Ramener la production à la grille de 15 minutes|production préparée;"
+              "Compenser les flux aux frontières (avec Swissgrid si disponible)|flux nets;"
+              "Facteurs d'émission par pays et technologie|–;"
+              "Règle du pool pour toute l'Europe à chaque quart d'heure|chaque quart d'heure;"
+              "Vue marginale selon l'ordre de mérite|chaque quart d'heure;"
+              "Valeurs mensuelles|mois",
+        "en": "Put generation on the 15-minute grid|prepared generation;"
+              "Net the border flows (with Swissgrid if available)|net flows;"
+              "Emission factors per country and technology|–;"
+              "Pool rule for all of Europe in every quarter-hour|every quarter-hour;"
+              "Marginal view by merit order|every quarter-hour;"
+              "Monthly values|month"},
+})

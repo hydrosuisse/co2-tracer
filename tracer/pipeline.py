@@ -332,7 +332,7 @@ def main(argv: list[str] | None = None) -> None:
 
     ap = argparse.ArgumentParser(description="Swiss consumption-based CO2 intensity via European flow tracing")
     ap.add_argument("command", choices=["fetch", "compute", "all", "status", "scenario", "grid", "web", "update",
-                                        "bundle"])
+                                        "bundle", "replication"])
     ap.add_argument("--years", default=f"{config.DEFAULT_YEARS[0]}-{config.DEFAULT_YEARS[-1]}",
                     help="e.g. 2016-2025 or 2024")
     ap.add_argument("--data", default="data")
@@ -342,6 +342,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--variant", default="all",
                     help="scenario: index into the web grid (see 'grid'), a range like 0-11, or 'all'")
     ap.add_argument("--out", default="site", help="web: output folder of the static site")
+    ap.add_argument("--month", default=None, help="replication: month as YYYY-MM (default: latest full January)")
     ap.add_argument("--scenarios", action="store_true", help="update: also recompute the web scenario variants")
     ap.add_argument("--web", default=None, help="update: export the web page into this folder if data changed")
     ap.add_argument("--previous", default=None, help="update: data folder of the last published web export")
@@ -380,6 +381,14 @@ def main(argv: list[str] | None = None) -> None:
                 continue
             print(f"variant {i}: {s_}")
             run(Path(a.data), have, s_, use_swissgrid=not a.no_swissgrid)
+        return
+    if a.command == "replication":
+        from .replication import build
+        y_, m_ = (None, None)
+        if a.month:
+            y_, m_ = (int(x) for x in a.month.split("-"))
+        print("wrote", build(Path(a.data), Path(a.out if a.out != "site" else "co2_reproduction.zip"), y_, m_,
+                             use_swissgrid=not a.no_swissgrid))
         return
     if a.command == "bundle":
         from .bundle import bundle

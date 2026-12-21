@@ -19,24 +19,19 @@ from tracer import config
 from tracer.i18n import LANGS, Translator
 from tracer.i18n_extra import REFS
 
-TAB_KEYS = ["tab_intro", "tab_overview", "tab_explorer", "tab_imports", "tab_origin", "tab_patterns", "tab_marginal",
-            "tab_scenario", "tab_factors", "tab_method", "tab_refs"]
+PAGES = ["intro", "overview", "explorer", "imports", "origin", "patterns", "marginal", "scenario",
+         "factors", "method", "refs", "repro"]
+# Navigation groups: left pane on wide screens, wrapping rows on small screens (same as the web page).
+NAV = [(None, ["intro"]), ("nav_m1", ["overview", "explorer", "imports", "origin", "patterns"]), ("nav_m2", ["marginal"]),
+       ("nav_sc", ["scenario"]), ("nav_methods", ["factors", "method", "refs", "repro"])]
+METHOD_PAGES = NAV[-1][1]
+HEAD = {k: "head_pool" for k in ("overview", "explorer", "imports", "origin", "patterns", "scenario")} | {"marginal": "head_marg"}
 SETS = ["lifecycle", "direct"]          # both are always shown: life-cycle solid, direct dashed
 
 
 def _browser_lang() -> str:
     loc = (st.context.locale or "").lower()
     return "fr" if loc.startswith("fr") else "en" if loc.startswith("en") else "de"
-
-
-def _keep_tab_on_language_change() -> None:
-    """Tabs are bound to ?tab=<label>; when the language changes, move to the same tab in the new language."""
-    old, new = st.session_state.get("_lang_prev"), st.session_state.get("lang")
-    tab = st.session_state.get("tab")
-    if old and new and tab and old != new:
-        labels_old = [Translator(old)(k) for k in TAB_KEYS]
-        if tab in labels_old:
-            st.session_state["tab"] = Translator(new)(TAB_KEYS[labels_old.index(tab)])
 
 
 def _norm_lang(v) -> str | None:
@@ -50,29 +45,96 @@ if "lang" not in st.session_state:
     st.session_state["lang"] = _norm_lang(st.query_params.get("lang")) or _browser_lang()
 st.set_page_config(page_title=Translator(st.session_state["lang"])("title"), layout="wide")
 
-# Validated categorical palette (fixed order; colour follows the entity, never its rank).
-PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# Hues derived from the hydrosuisse palette, checked for colour-vision separation (fixed order; colour follows the
+# entity, never its rank). Navy marks the main measure.
+NAVY, TEAL, MINT = "#00335D", "#007896", "#B9E0D9"
+PALETTE = ["#1F5E96", "#E08A2E", "#3E9E72", "#7C5BB0", "#19A7CC", "#B8A520", "#C4577A", "#8A9AA6"]
 ORIGIN_COLOR = dict(zip(A.ORIGINS, PALETTE))
 TECH_COLOR = dict(zip(A.TECH_GROUPS, PALETTE))
 LINE_STYLE = {"direct": "dash", "lifecycle": "solid"}
-MEASURE_COLOR = {"cons": PALETTE[0], "prod": PALETTE[2], "marg": PALETTE[1], "stat": PALETTE[6]}
-SEQ = [[0, "#cce3fd"], [0.5, "#338ced"], [1, "#0e3d7e"]]          # one hue, light -> dark (magnitude)
+MEASURE_COLOR = {"cons": NAVY, "prod": "#3E9E72", "marg": "#19A7CC", "stat": "#E08A2E"}
+SEQ = [[0, "#E3F2EF"], [0.5, "#3F9BB8"], [1, NAVY]]          # one hue, light -> dark (magnitude)
+LOGO = ('<svg width="{s}" height="{s}" viewBox="0 0 46 46" aria-hidden="true">'
+        '<path d="M6 34 C 14 34, 16 12, 23 12 S 32 30, 40 30" fill="none" stroke="#B9E0D9" stroke-width="2.4"/>'
+        '<circle cx="6" cy="34" r="4.5" fill="#63BC94"/><circle cx="23" cy="12" r="4.5" fill="#19BADE"/>'
+        '<circle cx="40" cy="30" r="4.5" fill="#fff"/></svg>')
+_LOGO_URI = "data:image/svg+xml;base64," + __import__("base64").b64encode(
+    LOGO.format(s=36).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').encode()).decode()
+BRAND = ('<div style="display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:1.45rem;'
+         f'white-space:nowrap;line-height:1.2"><img src="{_LOGO_URI}" width="36" height="36" alt=""><span>CO<span style="font-size:.65em">₂</span>-'
+         '<span style="font-weight:400;color:#B9E0D9">tracer</span></span></div>')
+
+# Page (language-independent key), bound to ?tab=<key> so links can open a page directly.
+if "page" not in st.session_state:
+    q = st.query_params.get("tab")
+    st.session_state["page"] = q if q in PAGES else "intro"
+
+
+def set_page(k: str) -> None:
+    st.session_state["page"] = k
+    if k in METHOD_PAGES:
+        st.session_state["meth_sub"] = k
+
+
+def _from_pills(key: str) -> None:
+    v = st.session_state.get(key)
+    if v == "_methods":
+        set_page(st.session_state.get("meth_sub") or "factors")
+    elif v:
+        set_page(v)
+
+
+# Wide screens: left pane (layout B). Small screens: the pane is hidden and the groups become wrapping rows of
+# buttons below the filters (layout A). Streamlit tags keyed containers with the class st-key-<key>.
+st.html("""<style>
+.block-container { padding-top: 3rem; }
+h2.page { color: #00335D; font-size: 1.5rem; font-weight: 700; margin: .4rem 0 .6rem; padding: 0 0 .5rem;
+  border-bottom: 2px solid #00335D; }
+[data-testid="stMetricValue"] { font-size: 1.3rem; font-weight: 700; color: #00335D; }
+[data-testid="stMetricValue"] div { white-space: normal; overflow: visible; }
+section[data-testid="stSidebar"] .stButton button { justify-content: flex-start; width: 100%; padding: 2px 8px;
+  min-height: 0; color: #fff; }
+section[data-testid="stSidebar"] .stButton button:hover { background: rgba(185,224,217,.16); color: #fff; }
+.st-key-navgrp_methods { border-top: 1px solid #4d7193; padding-top: 10px; }
+.navlab { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #B9E0D9; margin: 6px 0 -6px; }
+.st-key-mobbar, .st-key-mobnav, .st-key-methsub { display: none; }
+.app-title { color: #00335D; font-size: 1.1rem; margin: 0; }
+h2, h3 { color: #00335D; }
+@media (max-width: 1000px) {
+  section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display: none !important; }
+  .st-key-mobbar { display: block; background: #00335D; padding: 10px 14px; }
+  .st-key-mobnav, .st-key-methsub { display: block; }
+  .st-key-desk_title { display: none; }
+}
+</style>""")
+st.html(f"<style>.st-key-nav_{st.session_state['page']} button {{ background: #B9E0D9 !important; color: #00335D !important; }}</style>")
+with st.sidebar:
+    st.html(BRAND)
 
 # ---------------------------------------------------------------------------- header: title + language (top right)
-head_title, head_lang = st.columns([5, 1], vertical_alignment="top")
+with st.container(key="mobbar"):
+    st.html(BRAND)
+head_title, head_lang = st.columns([5, 1], vertical_alignment="center")
 lang = head_lang.segmented_control("Sprache · Langue · Language", list(LANGS), required=True, format_func=str.upper,
-                                   key="lang", label_visibility="collapsed", width="stretch",
-                                   on_change=_keep_tab_on_language_change) or "de"
+                                   key="lang", label_visibility="collapsed", width="stretch") or "de"
 t = Translator(lang)
+page = st.session_state["page"]
+with st.sidebar:
+    for label, keys in NAV:
+        with st.container(key=f"navgrp_{'methods' if label == 'nav_methods' else keys[0]}", gap="small"):
+            if label:
+                st.html(f'<div class="navlab">{t(label)}</div>')
+            for k in keys:
+                st.button(t(f"tab_{k}"), key=f"nav_{k}", type="tertiary", on_click=set_page, args=(k,))
 st.session_state["_lang_prev"] = lang
 GU = {"de": "g CO₂-eq/kWh", "fr": "g CO₂-éq./kWh", "en": "g CO₂-eq/kWh"}[lang]      # unit of intensities
 KT = {"de": "kt CO₂-eq", "fr": "kt CO₂-éq.", "en": "kt CO₂-eq"}[lang]               # unit of emissions
-head_title.title(t("title"))
-subtitle_slot = head_title.empty()
+with head_title.container(key="desk_title"):
+    st.html(f'<p class="app-title">{t("title")}</p>')
 
 
 def goto(tab_key: str) -> None:
-    st.session_state["tab"] = t(tab_key)
+    set_page(tab_key.removeprefix("tab_"))
 
 
 def link_to(tab_key: str, key: str, label_key: str = "more_in_sources", where=st) -> None:
@@ -142,8 +204,7 @@ st.caption(status)
 # results change after an update: the cached tables are keyed on the files' modification times
 _results_stamp = str(max((p.stat().st_mtime_ns for p in (data_dir / "results").glob("ch_*.parquet")), default=0))
 
-_open_tab = st.session_state.get("tab") or st.query_params.get("tab")
-on_scenario = _open_tab == t("tab_scenario")
+on_scenario = page == "scenario"
 if "_season" not in st.session_state:
     st.session_state["_season"] = "all"
 if "_years" not in st.session_state:
@@ -154,18 +215,23 @@ def _keep(name: str, widget: str) -> None:
     st.session_state[name] = st.session_state[widget]
 
 
-f_years, f_season = st.columns([3, 2], vertical_alignment="bottom")
-show_years = f_years.multiselect(t("years_analyse"), years,
+f_years, f_season = st.columns([2, 3], vertical_alignment="bottom")
+show_years = f_years.multiselect(t("years_btn"), years,
                                  default=[y for y in st.session_state["_years"] if y in years] or years,
                                  key="years_w", on_change=_keep, args=("_years", "years_w"))
 seasons = ["all", "winter", "summer"]
 if on_scenario:            # the scenario is always the winter half-year: no season choice there
     season = st.session_state["_season"]
-    f_season.caption(t("winter_only_note"))
+    f_season.caption(t("season_winter"))
 else:
     season = f_season.segmented_control(t("season"), seasons, default=st.session_state["_season"], required=True,
                                         format_func=lambda k: t(f"season_{k}"), key="season_w",
                                         on_change=_keep, args=("_season", "season_w")) or "all"
+with st.container(key="mobnav"):
+    _mob = [k for _, ks in NAV[:-1] for k in ks] + ["_methods"]
+    st.session_state["mob_nav"] = "_methods" if page in METHOD_PAGES else page
+    st.pills("Navigation", _mob, key="mob_nav", label_visibility="collapsed", on_change=_from_pills, args=("mob_nav",),
+             format_func=lambda k: t("nav_methods") if k == "_methods" else t(f"tab_{k}"))
 if not show_years:
     st.stop()
 
@@ -197,13 +263,21 @@ if d.empty:
 monthly = A.aggregate(d, "MS")
 total = A.aggregate(d, None).iloc[0]
 period_label = f"{d.index.min():%d.%m.%Y}–{d.index.max():%d.%m.%Y} · {t(f'season_{season}')}"
-subtitle_slot.caption(t("subtitle", a=f"{d.index.min():%d.%m.%Y}", b=f"{d.index.max():%d.%m.%Y}",
-                        season=t("season_winter" if on_scenario else f"season_{season}")))
+
+
+def years_label(ys) -> str:
+    ys, parts, i = sorted(ys), [], 0
+    while i < len(ys):
+        j = i
+        while j + 1 < len(ys) and ys[j + 1] == ys[j] + 1:
+            j += 1
+        parts.append(f"{ys[i]}–{ys[j]}" if j > i else str(ys[i]))
+        i = j + 1
+    return ", ".join(parts)
 
 
 def top_strip(tot: pd.Series, label: str) -> None:
     """Both factor sets for the Swiss consumption mix, at the top of every data tab."""
-    st.markdown(f"**{t('top_strip', period=label)}**")
     k = st.columns(4)
     k[0].metric(t("top_lc"), f"{tot['int_cons__lifecycle']:.0f} {GU}",
                 t("top_prod", v=f"{tot['int_prod__lifecycle']:.0f}"), delta_color="off", delta_arrow="off")
@@ -217,8 +291,6 @@ def lines_both(fig: go.Figure, x, frame: pd.DataFrame, col: str, name: str, colo
                         line=dict(color=color, width=width, dash=LINE_STYLE[s]), hovertemplate="%{y:.0f} " + GU)
 
 
-# Tabs are bound to the URL (?tab=...) and only the open tab is computed.
-tabs = st.tabs([t(k) for k in TAB_KEYS], key="tab", bind="query-params", on_change="rerun")
 
 
 # ---------------------------------------------------------------------------- introduction
@@ -287,7 +359,7 @@ def intro_map(step: int) -> go.Figure:
                                            color=col))
             ll, lo, pos = EX_LABEL[(a, b)]
             fig.add_scattergeo(lat=[ll], lon=[lo], mode="text", text=[f"<b>{label}</b>"], showlegend=False,
-                               hoverinfo="skip", textfont=dict(size=13, color="#1f1f1f"), textposition=pos)
+                               hoverinfo="skip", textfont=dict(size=13, color=NAVY), textposition=pos)
     lats, lons, sizes, cols, texts, hov = [], [], [], [], [], []
     for z, n in EX_NODES.items():
         g, gen, extra = n["g"], n["gen"], ""
@@ -303,13 +375,13 @@ def intro_map(step: int) -> go.Figure:
         hov.append(f"{t.country(z)}: {gen:.0f} GW{extra}, {g:.0f} {GU}")
     fig.add_scattergeo(lat=lats, lon=lons, mode="markers+text", text=texts,
                        textposition=[EX_NODE_POS[z] for z in EX_NODES],
-                       hovertext=hov, hoverinfo="text", showlegend=False, textfont=dict(size=12, color="#1f1f1f"),
+                       hovertext=hov, hoverinfo="text", showlegend=False, textfont=dict(size=12, color=NAVY),
                        marker=dict(size=sizes, color=cols, cmin=0, cmax=400, colorscale=SEQ, opacity=0.9,
                                    line=dict(width=2, color="white"),
                                    colorbar=dict(title=t("intensity_legend"), thickness=12, len=0.6)))
     fig.update_geos(scope="europe", projection_type="mercator", lataxis_range=[40.5, 53.5], lonaxis_range=[-2.5, 17.5],
                     showcountries=True, countrycolor="#bdbdbd", showcoastlines=True, coastlinecolor="#bdbdbd",
-                    showland=True, landcolor="#f6f6f4", showocean=True, oceancolor="#eef4fb", showframe=False,
+                    showland=True, landcolor="#F7FAF9", showocean=True, oceancolor="#EAF4F7", showframe=False,
                     resolution=50)
     fig.update_layout(height=520, margin=dict(l=0, r=0, t=0, b=0), template="plotly_white")
     return fig
@@ -355,9 +427,9 @@ def merit_chart() -> go.Figure:
         fig.add_bar(x=[x0 + c / 2], y=[k], width=[c], name=nm, marker_color=PALETTE[i], showlegend=False,
                     marker_line=dict(color="white", width=2), opacity=1.0 if i <= marg else 0.35,
                     text=[nm.replace(", ", ",<br>")], textposition="outside", cliponaxis=False,
-                    textfont=dict(size=11, color="#1f1f1f"),
+                    textfont=dict(size=11, color=NAVY),
                     hovertemplate=f"{nm}: {c} GW · {k} €/MWh<extra></extra>")
-    fig.add_vline(x=demand, line=dict(color="#1f1f1f", width=2, dash="dash"),
+    fig.add_vline(x=demand, line=dict(color=NAVY, width=2, dash="dash"),
                   annotation_text=t("merit_demand"), annotation_position="top")
     fig.add_hline(y=cost[marg], line=dict(color="#5a5a5a", width=1.5, dash="dot"),
                   annotation_text=t("merit_price"), annotation_position="top left")
@@ -388,6 +460,10 @@ def render_intro():
     with right:
         st.markdown(f"#### {t('intro_step')} {step} · {titles[step - 1]}")
         st.markdown(t(f"step_text_{step}"))
+        with st.container(border=True):
+            st.html(f'<div style="background:#00335D;color:#fff;font-size:.78rem;letter-spacing:.08em;'
+                    f'text-transform:uppercase;padding:4px 10px;margin:-1rem -1rem 0 -1rem">{t("calc_h")}</div>')
+            st.markdown(t(f"step_calc_{step}"))
         fb = pool_bars(step)
         if fb is not None:
             st.caption(t("pool_bar_title"))
@@ -613,7 +689,6 @@ def render_patterns():
 
 # ---------------------------------------------------------------------------- marginal
 def render_marginal():
-    st.subheader(t("src_h_marg"))
     top_strip(total, period_label)
     st.markdown(t("marg_short"))
     link_to("tab_intro", "link_marg_intro", "intro_merit_h")
@@ -983,6 +1058,8 @@ def render_method():
     st.markdown("- " + t("sc_caveat"))
     link_to("tab_refs", "link_refs", "tab_refs")
 
+    link_to("tab_repro", "link_repro", "repl_h")
+
     st.header(t("data_quality"))
     q = pd.DataFrame({
         t("q_ch_gen"): raw.loc[d.index, "q_ch_gen_missing"],
@@ -1009,6 +1086,37 @@ def render_method():
             st.caption(f"{y}: " + " · ".join(t.note(line) for line in p.read_text().splitlines()))
 
 
+# ---------------------------------------------------------------------------- reproduction in R
+def render_repro():
+    st.subheader(t("repl_h"))
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        from tracer.replication import default_month
+        try:
+            dy, dm = default_month(data_dir)
+        except Exception:
+            dy, dm = show_years[-1], 1
+        months = [f"{y}-{m:02d}" for y in show_years for m in range(1, 13)]
+        c1, c2 = st.columns([1, 3], vertical_alignment="bottom")
+        pick = c1.selectbox(t("repl_month"), months, index=months.index(f"{dy}-{dm:02d}") if f"{dy}-{dm:02d}" in months else 0)
+        st.markdown(t("repl_text", month=pick))
+        if c2.button(t("repl_build"), icon=":material/package_2:"):
+            import tempfile
+            from tracer.replication import build
+            with st.spinner(t("loading")):
+                zp = build(data_dir, Path(tempfile.mkdtemp()) / f"co2_reproduction_{pick}.zip", int(pick[:4]), int(pick[5:]))
+            st.session_state["repl_zip"] = (zp.name, zp.read_bytes())
+        if "repl_zip" in st.session_state:
+            nm, data_ = st.session_state["repl_zip"]
+            st.download_button(t("repl_link"), data_, file_name=nm, mime="application/zip", type="primary")
+        cols = t("repro_cols").split("|")
+        st.dataframe(pd.DataFrame([[i + 1, *r.split("|")] for i, r in enumerate(t("repro_steps").split(";"))],
+                                  columns=cols), hide_index=True, width="stretch")
+    with right.container(border=True):
+        st.caption(t("repro_how_h").upper())
+        st.markdown(t("repro_how"))
+
+
 # ---------------------------------------------------------------------------- references (APA 6th edition)
 def render_refs():
     st.caption(t("refs_intro"))
@@ -1018,12 +1126,21 @@ def render_refs():
 
 
 # ---------------------------------------------------------------------------- render the open tab only
-RENDER = [render_intro, render_overview, render_explorer, render_imports, render_origin, render_patterns,
-          render_marginal, render_scenario, render_factors, render_method, render_refs]
-for tab, render in zip(tabs, RENDER):
-    with tab:
-        if tab.open is not False:        # True for the open tab (None if state tracking is unavailable)
-            render()
+RENDER = dict(zip(PAGES, [render_intro, render_overview, render_explorer, render_imports, render_origin,
+                          render_patterns, render_marginal, render_scenario, render_factors, render_method, render_refs,
+                          render_repro]))
+if page in METHOD_PAGES:
+    st.html(f'<h2 class="page">{t("nav_methods")}</h2>')
+    with st.container(key="methsub"):           # small screens: the four parts of the method section as sub-tabs
+        st.session_state["meth_sub"] = page
+        st.pills(t("nav_methods"), METHOD_PAGES, key="meth_sub", label_visibility="collapsed",
+                 format_func=lambda k: t(f"tab_{k}"), on_change=_from_pills, args=("meth_sub",))
+elif page in HEAD:
+    st.html('<h2 class="page">' + t(HEAD[page], years=years_label(show_years),
+            season=t("season_winter" if page == "scenario" else f"season_{season}")) + '</h2>')
+RENDER[page]()
+if st.query_params.get("tab") != page:
+    st.query_params["tab"] = page
 
 # Keep ?lang= in the address so that a shared link opens in the same language (done last, after the tabs).
 if st.query_params.get("lang") != lang:

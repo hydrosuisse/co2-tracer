@@ -210,6 +210,17 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
                            "red": s.redispatch})
         _write(dd / "scenarios" / f"{s.key()}.json", body)
 
+    # ---- replication package (R): one month of raw data + step-by-step script
+    replication = None
+    try:
+        from .replication import build as build_replication, default_month
+        y_, m_ = default_month(data_dir)
+        name = f"co2_reproduction_{y_}-{m_:02d}.zip"
+        build_replication(data_dir, out / "downloads" / name, y_, m_)
+        replication = {"file": f"downloads/{name}", "month": f"{y_}-{m_:02d}"}
+    except Exception as e:                      # e.g. pyreadr not installed: the page works without it
+        print("replication package skipped:", e)
+
     meta = {"generated": pd.Timestamp.now(tz="Europe/Zurich").isoformat(timespec="minutes"),
             "years": years, "qh_months": months, "scenarios": scen_index, "wasta_mw": S.STORAGE_TURBINE_MW,
             "grid": {"twh": list(S.WEB_TWH), "disp": list(S.WEB_DISPERSION), "rep": list(S.WEB_REPLACE),
@@ -217,7 +228,8 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
             "origin_groups": A.ORIGINS, "tech_groups": list(A.TECH_GROUPS), "neighbours": config.SWISS_NEIGHBOURS,
             "categories": config.CATEGORIES,
             "data_until": (state or {}).get("data_until") or _data_until(d),
-            "last_check": (state or {}).get("last_check")}
+            "last_check": (state or {}).get("last_check"),
+            "replication": replication}
     _write(dd / "meta.json", meta)
     _write(dd / "i18n.json", _translations())
 
