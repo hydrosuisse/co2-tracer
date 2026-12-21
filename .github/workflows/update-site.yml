@@ -14,7 +14,7 @@ name: Update data and web page
 
 on:
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "23 4 * * 1*"
   workflow_dispatch:
     inputs:
       mode:
