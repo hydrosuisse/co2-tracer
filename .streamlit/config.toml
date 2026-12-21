@@ -1,9 +1,42 @@
+# Colours from the hydrosuisse visual identity; type: Computer Modern (CMU Serif, OFL), served from ./static/fonts.
 [theme]
 base = "light"
+primaryColor = "#007896"
+textColor = "#1c2a36"
+linkColor = "#007896"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#F2F8F7"
+borderColor = "#d6e6e3"
+font = "CMU Serif, Georgia, serif"
+headingFont = "CMU Serif, Georgia, serif"
+baseRadius = "none"
+
+[[theme.fontFaces]]
+family = "CMU Serif"
+url = "app/static/fonts/cmu-serif-500-roman.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "CMU Serif"
+url = "app/static/fonts/cmu-serif-700-roman.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "CMU Serif"
+url = "app/static/fonts/cmu-serif-500-italic.woff2"
+weight = 400
+style = "italic"
+
+[theme.sidebar]
+backgroundColor = "#00335D"
+textColor = "#ffffff"
+secondaryBackgroundColor = "#0b4471"
+borderColor = "#4d7193"
+primaryColor = "#B9E0D9"
 
 [browser]
 gatherUsageStats = false
 
 [server]
-# Serves ./static (map outlines for the introduction), so the map needs no external CDN.
+# Serves ./static (map outlines for the introduction and the fonts), so the app needs no external CDN.
 enableStaticServing = true

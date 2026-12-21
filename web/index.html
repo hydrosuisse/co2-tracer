@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CO₂-eq-Intensität im Schweizer Stromverbrauchsmix</title>
+<title>CO₂-tracer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="style.css">
-<!-- Libraries are bundled (web/vendor), so the page loads no third-party CDN: faster and works behind strict firewalls. -->
+<!-- Libraries and fonts are bundled, so the page loads nothing from third-party servers. -->
 <script defer src="vendor/plotly.min.js"></script>
 <script defer src="vendor/marked.min.js"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
@@ -14,21 +16,26 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="title-row">
-    <div>
-      <h1 id="title"></h1>
-      <p id="subtitle" class="muted"></p>
-    </div>
-    <div class="lang" id="lang" role="group" aria-label="Sprache · Langue · Language"></div>
+<div class="app">
+  <!-- Wide screens: navigation in a left pane. Small screens: the same groups as wrapping rows below the filters. -->
+  <aside class="side">
+    <div class="brand" data-brand></div>
+    <nav id="nav-side" class="nav-side" aria-label="Navigation"></nav>
+  </aside>
+  <div class="content">
+    <header class="mobbar"><div class="brand" data-brand></div><div class="lang" role="group" aria-label="Sprache · Langue · Language"></div></header>
+    <header class="topbar">
+      <p id="title" class="app-title"></p>
+      <div class="filters">
+        <div class="dd" id="years-dd"></div>
+        <div class="seg" id="season" role="group"></div>
+      </div>
+      <div class="lang desk" role="group" aria-label="Sprache · Langue · Language"></div>
+    </header>
+    <nav id="nav-top" class="nav-top" aria-label="Navigation"></nav>
+    <main id="main"><p class="muted">…</p></main>
+    <footer class="muted" id="footer"></footer>
   </div>
-  <div class="filters">
-    <div class="filter"><label id="years-label"></label><div id="years" class="chips"></div></div>
-    <div class="filter" id="season-box"><label id="season-label"></label><div id="season" class="seg"></div></div>
-  </div>
-  <nav id="tabs" class="tabs" role="tablist"></nav>
-</header>
-<main id="main"><p class="muted">…</p></main>
-<footer class="muted" id="footer"></footer>
+</div>
 </body>
 </html>

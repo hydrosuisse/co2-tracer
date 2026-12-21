@@ -1,0 +1,2 @@
+CMU Serif (Computer Modern Unicode) by Andrey V. Panov, SIL Open Font License 1.1.
+Subset to Latin, Greek, punctuation, arrows and math symbols.
