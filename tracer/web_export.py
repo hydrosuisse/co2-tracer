@@ -264,8 +264,11 @@ def _merge_scenario(prev: dict, new: dict | None, cutoff: tuple[int, int]) -> di
 def _scenario(sd: Path, years: list[int], base: pd.DataFrame, fac: A.Factors, zones_b: pd.DataFrame) -> dict:
     raw_s = A.load(sd, years)
     scen, _, _ = A.derive(raw_s, fac)
-    winter = A.season_mask(base.index, "winter")
-    b, sc = _local(base[winter]), _local(scen.loc[base.index[winter]])
+    # Base years are cut by Swiss local year, scenario result files by UTC year: the local year starts one hour before
+    # the UTC year (31.12. 23:00 UTC), and those quarter-hours sit in the previous UTC file, which may not have been
+    # recomputed for the scenario. Compare only the quarter-hours that both have.
+    idx = base.index[A.season_mask(base.index, "winter")].intersection(scen.index)
+    b, sc = _local(base.loc[idx]), _local(scen.loc[idx])
     cols = ["D", "I"] + [f"em_cons__{s}" for s in SETS]
     mb = b[cols].groupby([b.index.year, b.index.month]).sum()
     ms = sc[cols].groupby([sc.index.year, sc.index.month]).sum()

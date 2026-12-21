@@ -32,3 +32,19 @@ def test_page_uses_only_existing_text_keys():
     js = (ROOT / "web" / "app.js").read_text()
     keys = {k for k in re.findall(r'\bt\("([a-z_0-9]+)"', js) if not k.endswith("_")}
     assert not sorted(k for k in keys if k not in S)
+
+
+def test_scenario_export_when_only_later_year_recomputed(tmp_path):
+    """The daily update recomputes only recent years. Local year 2025 starts at 2024-12-31 23:00 UTC, which lies in
+    the 2024 result file; the export must not require that file for the scenario (regression: KeyError)."""
+    from tracer import scenario as S
+    d = tmp_path / "d"
+    write_demo(d, years=(2024, 2025))
+    compute_year(d, 2024)
+    compute_year(d, 2025)
+    s = S.web_grid()[0]
+    S.run(d, [2025], s)
+    assert not (S.scenario_dir(d, s) / "results" / "ch_2024.parquet").exists()
+    out = export(d, tmp_path / "site")
+    body = json.loads((out / "data" / "scenarios" / f"{s.key()}.json").read_text())
+    assert body["monthly"]
