@@ -167,9 +167,10 @@ def statistical_mef(gen: pd.DataFrame, f: np.ndarray, neighbour: str = "") -> tu
 
 
 # ---------------------------------------------------------------------------- derive
-def derive(df: pd.DataFrame, fac: Factors) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def derive(df: pd.DataFrame, fac: Factors, marginal: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Additive series at 15-minute resolution (MW, or MW*g/kWh for em_*), the MEF fit table, and the
-    endogenous Swiss storage factors per year."""
+    endogenous Swiss storage factors per year. marginal=False skips the marginal view (merit order and the
+    statistical regressions), which the scenario export does not need and which takes most of the time."""
     out = pd.DataFrame(index=df.index)
     D, T, E, I = df["D"], df["T"], df["E"], df["I"]
     share_cons = np.where(T > 0, D / T.where(T > 0, 1), 0)
@@ -228,6 +229,8 @@ def derive(df: pd.DataFrame, fac: Factors) -> tuple[pd.DataFrame, pd.DataFrame, 
             big = tot["D"] > 0.01 * tot["D"].max()            # skip slivers at the edges of local years
             storage_rows += [{"set": s, "year": int(y), "value": float(v)} for y, v in f_year[big].items()]
         out[f"em_cons__{s}"] = em_cons
+        if not marginal:
+            continue
         em_marg = out[f"em_prod__{s}"].to_numpy().copy()
         em_stat = em_marg.copy()
         em_pool_check = em_marg.copy()

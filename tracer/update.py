@@ -139,8 +139,9 @@ def update(data_dir: Path, token: str, scenarios: bool = False, web_out: Path | 
                 traced.append(y)
             except FileNotFoundError as e:
                 log.warning("%s", e)
+        cutoff = None
         if traced and scenarios:
-            _scenarios(data_dir, now, use_swissgrid)
+            cutoff = _scenarios(data_dir, now, use_swissgrid)
         state = read_state(data_dir)
         state.update({"last_check": now.isoformat(), "checked_years": years, "changed_years": traced,
                       "fetch_failed": len(summary["failed"]), "data_until": data_until(data_dir),
@@ -150,20 +151,57 @@ def update(data_dir: Path, token: str, scenarios: bool = False, web_out: Path | 
         state_path(data_dir).write_text(json.dumps(state, indent=1))
         if web_out is not None and (traced or force or not (Path(web_out) / "data" / "meta.json").exists()):
             from .web_export import export
+            # only what changed is rebuilt; older months come from the last published export
             export(data_dir, Path(web_out), previous=Path(previous) if previous else None,
-                   scenario_cutoff=(now.year - 1, 10) if previous else None, state=state)
+                   scenario_cutoff=(cutoff or (now.year - 1, 10)) if previous else None, state=state,
+                   fresh_from=(min(traced), 1) if (previous and traced) else None)
         state["web_rebuilt"] = bool(web_out is not None and (traced or force))
         return state
     finally:
         lock.unlink(missing_ok=True)
 
 
-def _scenarios(data_dir: Path, now: pd.Timestamp, use_swissgrid: bool) -> None:
-    """Recompute the web scenario variants for the previous and the current year (covers the current winter)."""
+def active_winter(now: pd.Timestamp) -> int | None:
+    """Winter (key = year of its October) whose data can still change: the refresh re-reads the last 7 days, so
+    a winter counts until 8 days after its end. None in summer."""
     from . import scenario as S
-    years = [y for y in (now.year - 1, now.year) if (data_dir / "results" / f"ch_{y}.parquet").exists()]
+    for t in (now, now - pd.Timedelta(days=8)):
+        loc = t.tz_convert("Europe/Zurich")
+        if loc.month in S.WINTER_MONTHS:
+            return loc.year if loc.month >= 10 else loc.year - 1
+    return None
+
+
+def _scenario_job(args) -> str:
+    data_dir, years, s, use_swissgrid = args
+    from . import scenario as S
+    S.run(data_dir, years, s, use_swissgrid=use_swissgrid)
+    return s.key()
+
+
+def _scenarios(data_dir: Path, now: pd.Timestamp, use_swissgrid: bool) -> tuple[int, int] | None:
+    """Recompute the web scenario variants for the winter that is still running (or just ended), on all CPU
+    cores. In summer nothing changes for any winter, so nothing is computed. Returns the first month of that
+    winter (earlier scenario months are kept from the last export), or None."""
+    from concurrent.futures import ProcessPoolExecutor
+    from . import scenario as S
+    k = active_winter(now)
+    if k is None:
+        log.info("scenarios: no winter in progress, kept from the last export")
+        return None
+    years = [y for y in (k, k + 1) if (data_dir / "results" / f"ch_{y}.parquet").exists()]
+    if not years:
+        return None
     have_prices = any((data_dir / "raw" / "price" / f"CH_{y}.parquet").exists() for y in years)
-    for s in S.web_grid():
-        if s.dispersion == "price" and not have_prices:
-            continue
-        S.run(data_dir, years, s, use_swissgrid=use_swissgrid)
+    todo = [(data_dir, years, s, use_swissgrid) for s in S.web_grid() if s.dispersion != "price" or have_prices]
+    workers = max(1, min(len(todo), os.cpu_count() or 1))
+    log.info("scenarios: winter %d/%s, %d variants, years %s, %d processes", k, str(k + 1)[2:], len(todo),
+             years, workers)
+    if workers == 1:
+        for job in todo:
+            _scenario_job(job)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            for _ in ex.map(_scenario_job, todo):
+                pass
+    return (k, 10)

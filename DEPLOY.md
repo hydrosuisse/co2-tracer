@@ -48,8 +48,13 @@ After the first full run, the workflow runs **every day at 04:23 UTC** (mode *up
    with about one hour of delay and corrects recent values); in January also the end of the previous year;
    borders without published data (e.g. to Russia) are asked again once a week;
 2. compares every file with the day before; if nothing changed, it stops and publishes nothing;
-3. otherwise it traces only the changed years, recomputes the scenario variants for the current winter (older
-   months are kept from the last export) and republishes the page.
+3. otherwise it traces only the changed years and recomputes the scenario variants only for the winter that is
+   still running (Oct–Mar, plus 8 days for late corrections; in summer none), on all CPU cores; everything older
+   (scenario months, quarter-hour files of unchanged years) is taken over from the last export; then it
+   republishes the page.
+
+To keep the daily run short, it installs only `requirements-online.txt` and keeps the parsed Swissgrid workbooks
+in the cache (keyed by their content).
 
 The page footer shows "Daten bis … · zuletzt geprüft …". Run *mode full* again after changing the method, the
 emission factors or the scenario list. Downloaded data, results and the last export are kept in the GitHub

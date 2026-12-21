@@ -1,0 +1,8 @@
+# Packages for the online build (GitHub workflow): download, tracing, scenarios and export of the web page.
+# The local app (app.py) needs requirements.txt instead.
+entsoe-py>=0.6.8
+pandas>=2.1
+numpy>=1.26
+pyarrow>=14
+openpyxl>=3.1     # reads the Swissgrid workbooks
+pyreadr>=0.5      # writes the .rds files of the R reproduction package

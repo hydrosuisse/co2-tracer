@@ -80,9 +80,12 @@ def _translations() -> dict:
 
 
 def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path | None = None,
-           scenario_cutoff: tuple[int, int] | None = None, state: dict | None = None) -> Path:
+           scenario_cutoff: tuple[int, int] | None = None, state: dict | None = None,
+           fresh_from: tuple[int, int] | None = None) -> Path:
     """previous: data folder of the last published export. With scenario_cutoff=(year, month), scenario months
-    before the cutoff are taken from there and only later months from the variants computed now (daily update)."""
+    before the cutoff are taken from there and only later months from the variants computed now (daily update).
+    fresh_from=(year, month): 15-minute files of earlier months are copied from previous (their data did not
+    change) instead of being written again."""
     data_dir, out = Path(data_dir), Path(out)
     years = A.available_years(data_dir)
     if not years:
@@ -182,6 +185,11 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
     for (y, mo), g in q15[keep].groupby([q15.index.year, q15.index.month]):
         key = f"{y}-{mo:02d}"
         months.append(key)
+        old = Path(previous) / "qh" / f"{key}.json" if previous is not None else None
+        if fresh_from is not None and (y, mo) < tuple(fresh_from) and old is not None and old.exists():
+            (dd / "qh").mkdir(exist_ok=True)
+            shutil.copy2(old, dd / "qh" / f"{key}.json")
+            continue
         body = _records(g.reset_index(drop=True), 1)
         body["t0"] = int(g.index[0].tz_convert("UTC").timestamp() * 1000)
         body["utc"] = [int(x.timestamp() * 1000) for x in g.index.tz_convert("UTC")]
@@ -263,7 +271,7 @@ def _merge_scenario(prev: dict, new: dict | None, cutoff: tuple[int, int]) -> di
 
 def _scenario(sd: Path, years: list[int], base: pd.DataFrame, fac: A.Factors, zones_b: pd.DataFrame) -> dict:
     raw_s = A.load(sd, years)
-    scen, _, _ = A.derive(raw_s, fac)
+    scen, _, _ = A.derive(raw_s, fac, marginal=False)
     # Base years are cut by Swiss local year, scenario result files by UTC year: the local year starts one hour before
     # the UTC year (31.12. 23:00 UTC), and those quarter-hours sit in the previous UTC file, which may not have been
     # recomputed for the scenario. Compare only the quarter-hours that both have.

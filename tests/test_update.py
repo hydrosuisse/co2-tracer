@@ -49,3 +49,28 @@ def test_scenario_merge_keeps_older_months():
     new = {"monthly": {"year": [2024, 2024, 2025, 2025], "month": [2, 11, 1, 2], "H": [9, 20, 30, 40]}, "zones": {}}
     m = pd.DataFrame(_merge_scenario(prev, new, (2024, 10))["monthly"]).sort_values(["year", "month"])
     assert m["H"].tolist() == [1, 20, 30, 40]            # Feb 2024 from before, the current winter recomputed
+
+
+def test_active_winter():
+    ts = lambda s: pd.Timestamp(s, tz="Europe/Zurich").tz_convert("UTC")
+    assert U.active_winter(ts("2026-12-21")) == 2026
+    assert U.active_winter(ts("2027-02-10")) == 2026
+    assert U.active_winter(ts("2027-04-05")) == 2026          # March values can still be corrected
+    assert U.active_winter(ts("2027-07-01")) is None          # summer: no scenario recomputation
+    assert U.active_winter(ts("2026-10-01")) == 2026
+
+
+def test_daily_scenarios_only_for_running_winter(tmp_path, monkeypatch):
+    """Daily update: scenario variants only for the years of the running winter, none in summer."""
+    from tracer import scenario as S
+    d = tmp_path / "d"
+    write_demo(d, years=(2024, 2025))
+    compute_year(d, 2024)
+    compute_year(d, 2025)
+    monkeypatch.setattr(S, "web_grid", lambda: [S.Settings(twh_per_winter=1.0, dispersion="flat")])
+    calls = []
+    monkeypatch.setattr(U, "_scenario_job", lambda a: calls.append(a[1]) or "k")
+    summer = pd.Timestamp("2025-07-01", tz="UTC")
+    assert U._scenarios(d, summer, True) is None and calls == []
+    assert U._scenarios(d, pd.Timestamp("2025-12-21", tz="UTC"), True) == (2025, 10)
+    assert calls == [[2025]]

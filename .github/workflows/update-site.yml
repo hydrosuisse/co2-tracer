@@ -53,13 +53,16 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements-online.txt
+      - run: pip install -r requirements-online.txt
       - uses: actions/cache/restore@v4
         with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-" }
       - uses: actions/cache/restore@v4
         with: { path: data/results, key: "results-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "results-" }
       - uses: actions/cache/restore@v4
         with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "site-data-" }
+      - uses: actions/cache/restore@v4
+        with: { path: "data/swissgrid/_parsed.*", key: "swissgrid-${{ hashFiles('data/swissgrid/*.xls*') }}" }
       - name: Check that a full build exists
         run: |
           if ! ls data/results/ch_*.parquet >/dev/null 2>&1 || [ ! -f site/data/meta.json ]; then
@@ -71,6 +74,11 @@ jobs:
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python -m tracer.pipeline update --scenarios --web site --previous prev_site/data
+      - name: Keep the parsed Swissgrid workbooks
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true            # already cached for these workbooks: nothing to do
+        with: { path: "data/swissgrid/_parsed.*", key: "swissgrid-${{ hashFiles('data/swissgrid/*.xls*') }}" }
       - name: Keep downloaded data
         if: always()
         uses: actions/cache/save@v4
@@ -103,7 +111,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements-online.txt
+      - run: pip install -r requirements-online.txt
       - id: years
         run: |
           Y="${{ inputs.years }}"
@@ -159,7 +168,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements-online.txt
+      - run: pip install -r requirements-online.txt
       - uses: actions/cache/restore@v4
         with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-${{ github.run_id }}-", fail-on-cache-miss: true }
       - uses: actions/download-artifact@v4
@@ -182,7 +192,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements-online.txt
+      - run: pip install -r requirements-online.txt
       - uses: actions/download-artifact@v4
         with: { name: results, path: data/results }
       - uses: actions/download-artifact@v4

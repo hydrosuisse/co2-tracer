@@ -80,8 +80,10 @@ def load_all(folder: Path) -> pd.DataFrame | None:
     files = sorted(folder.glob("*.xls*"))
     if not files:
         return None
-    # Reading the workbooks is slow; keep a parsed copy, renewed whenever a workbook changes.
-    stamp = ";".join(f"{p.name}:{int(p.stat().st_mtime)}:{p.stat().st_size}" for p in files)
+    # Reading the workbooks is slow (~10 s each); keep a parsed copy, renewed whenever a workbook changes. The key
+    # is a hash of the file contents, not their dates: a git checkout gives every file a new date.
+    import hashlib
+    stamp = ";".join(f"{p.name}:{hashlib.sha1(p.read_bytes()).hexdigest()[:16]}" for p in files)
     cache, cache_key = folder / "_parsed.parquet", folder / "_parsed.key"
     if cache.exists() and cache_key.exists() and cache_key.read_text() == stamp:
         try:
