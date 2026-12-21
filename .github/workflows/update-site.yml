@@ -14,7 +14,7 @@ name: Update data and web page
 
 on:
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "23 4 * * 1"      # weekly, Monday 04:23 UTC
   workflow_dispatch:
     inputs:
       mode:
@@ -178,9 +178,10 @@ jobs:
         with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-${{ github.run_id }}-", fail-on-cache-miss: true }
       - uses: actions/download-artifact@v4
         with: { name: results, path: data/results }
-      - run: python -m tracer.pipeline scenario --years "${{ needs.data.outputs.years }}" --variant ${{ matrix.variant }}
+      # each variant is summarised for the page at once and its full results deleted (disk space)
+      - run: python -m tracer.pipeline scenario --years "${{ needs.data.outputs.years }}" --variant ${{ matrix.variant }} --web site
       - uses: actions/upload-artifact@v4
-        with: { name: "scenario-${{ matrix.variant }}", path: data/scenarios, retention-days: 3, if-no-files-found: ignore }
+        with: { name: "scenario-${{ matrix.variant }}", path: data/scenario_json, retention-days: 3, if-no-files-found: ignore }
 
   # ---------------------------------------------------------------- full rebuild, step 3: export and publish
   site:
@@ -201,7 +202,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: results, path: data/results }
       - uses: actions/download-artifact@v4
-        with: { pattern: "scenario-*", path: data/scenarios, merge-multiple: true }
+        with: { pattern: "scenario-*", path: data/scenario_json, merge-multiple: true }
+      - name: Raw data (for the R reproduction package)
+        uses: actions/cache/restore@v4
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-${{ github.run_id }}-" }
+      - uses: actions/cache/restore@v4
+        with: { path: "data/swissgrid/_parsed.*", key: "swissgrid-${{ hashFiles('data/swissgrid/*.xls*') }}" }
+      - run: df -h . | tail -1                # free disk space, for the log
       - name: Last published page (for a run over older years only)
         uses: actions/cache/restore@v4
         with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "site-data-" }

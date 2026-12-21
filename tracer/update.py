@@ -168,9 +168,9 @@ def update(data_dir: Path, token: str, scenarios: bool = False, web_out: Path | 
 
 def active_winter(now: pd.Timestamp) -> int | None:
     """Winter (key = year of its October) whose data can still change: the refresh re-reads the last 7 days, so
-    a winter counts until 8 days after its end. None in summer."""
+    a winter counts until 15 days after its end (two weekly runs). None in summer."""
     from . import scenario as S
-    for t in (now, now - pd.Timedelta(days=8)):
+    for t in (now, now - pd.Timedelta(days=15)):
         loc = t.tz_convert("Europe/Zurich")
         if loc.month in S.WINTER_MONTHS:
             return loc.year if loc.month >= 10 else loc.year - 1
@@ -181,6 +181,8 @@ def _scenario_job(args) -> str:
     data_dir, years, s, use_swissgrid = args
     from . import scenario as S
     S.run(data_dir, years, s, use_swissgrid=use_swissgrid)
+    from .web_export import summarise_scenario
+    summarise_scenario(data_dir, s)          # small summary for the page; the full results are deleted
     return s.key()
 
 

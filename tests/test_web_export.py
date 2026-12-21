@@ -59,3 +59,26 @@ def test_full_run_over_older_years_keeps_recent_scenario_months():
     out = _merge_scenario(prev, new, (2025, 10), new_first=True)["monthly"]
     got = {(y, m): x for y, m, x in zip(out["year"], out["month"], out["x"])}
     assert got == {(2024, 12): "new", (2025, 1): "new", (2025, 10): "prev", (2025, 11): "prev"}
+
+
+def test_summary_after_run_equals_export_from_full_results(tmp_path, monkeypatch):
+    """Variants are summarised right after they ran and their full results deleted (disk space on GitHub);
+    the page must get exactly the same scenario file as when built from the full results."""
+    import shutil
+    from tracer import scenario as S
+    from tracer.web_export import summarise_scenario
+    d = tmp_path / "d"
+    write_demo(d, years=(2024, 2025))
+    compute_year(d, 2024)
+    compute_year(d, 2025)
+    s = S.Settings(twh_per_winter=2.0, dispersion="flat", reserve="fixed", reserve_twh=0.5)
+    monkeypatch.setattr(S, "web_grid", lambda data_dir=None: [s])
+    S.run(d, [2024, 2025], s)
+    full = export(d, tmp_path / "site_full")
+    a = json.loads((full / "data" / "scenarios" / f"{s.key()}.json").read_text())
+    summarise_scenario(d, s)
+    assert not S.scenario_dir(d, s).exists()                       # full results deleted
+    small = export(d, tmp_path / "site_small")
+    b = json.loads((small / "data" / "scenarios" / f"{s.key()}.json").read_text())
+    assert a == b
+    shutil.rmtree(d / "scenario_json")

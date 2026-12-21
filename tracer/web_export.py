@@ -205,13 +205,19 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
         yrs = [y for y in years if (sd / "results" / f"ch_{y}.parquet").exists()]
         prev_file = Path(previous) / "scenarios" / f"{s.key()}.json" if previous else None
         has_prev = prev_file is not None and prev_file.exists()
-        if not yrs and not has_prev:
+        if not yrs and not has_prev and not (Path(data_dir) / "scenario_json" / f"{s.key()}.json").exists():
             continue
-        if yrs:
+        pre = Path(data_dir) / "scenario_json" / f"{s.key()}.json"   # summary written right after the variant ran
+        if pre.exists():
+            body = json.loads(pre.read_text())
+            yrs = body.pop("_years", yrs)
+        elif yrs:
             base_s = d[np.isin(d.index.tz_convert("Europe/Zurich").year, yrs)]
             body = _scenario(sd, yrs, base_s, fac, zones_b[zones_b.year.isin(yrs)] if not zones_b.empty else zones_b)
         else:
             body = None
+        if body is None and not has_prev:
+            continue
         if has_prev and scenario_until is not None:
             body = _merge_scenario(json.loads(prev_file.read_text()), body, scenario_until, new_first=True)
         elif has_prev and (body is None or len(yrs) < len(years)):
@@ -342,3 +348,40 @@ def _scenario(sd: Path, years: list[int], base: pd.DataFrame, fac: A.Factors, zo
     else:
         zz = pd.DataFrame()
     return {"monthly": _records(mon.reset_index(), 1), "zones": _records(zz, 2)}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Scenario summary right after a variant ran. The full results of a variant (every quarter-hour of every year)
+# take hundreds of MB; with 300+ variants they do not fit on a GitHub runner. So each variant is summarised at once
+# into the small JSON the page needs (data/scenario_json/<key>.json) and its full results are deleted.
+_BASE_CACHE: dict = {}
+
+
+def _base_for(data_dir: Path, yrs: tuple[int, ...]):
+    key = (str(data_dir), yrs)
+    if key not in _BASE_CACHE:
+        _BASE_CACHE.clear()
+        fac = A.Factors(A.default_factor_table())
+        d, _, _ = A.derive(A.load(data_dir, list(yrs)), fac, marginal=False)
+        zones = A.load_zones(data_dir, list(yrs))
+        _BASE_CACHE[key] = (d, zones, fac)
+    return _BASE_CACHE[key]
+
+
+def summarise_scenario(data_dir: Path, s, keep_results: bool = False) -> Path | None:
+    from . import scenario as S
+    data_dir = Path(data_dir)
+    sd = S.scenario_dir(data_dir, s)
+    yrs = sorted(int(p.stem.split("_")[1]) for p in (sd / "results").glob("ch_*.parquet"))
+    if not yrs:
+        return None
+    d, zones, fac = _base_for(data_dir, tuple(yrs))
+    base_s = d[np.isin(d.index.tz_convert("Europe/Zurich").year, yrs)]
+    body = _scenario(sd, yrs, base_s, fac, zones[zones.year.isin(yrs)] if not zones.empty else zones)
+    body["_years"] = yrs
+    out = data_dir / "scenario_json" / f"{s.key()}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(body, separators=(",", ":")))
+    if not keep_results:
+        shutil.rmtree(sd, ignore_errors=True)
+    return out

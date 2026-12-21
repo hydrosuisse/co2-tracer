@@ -89,3 +89,9 @@ The static page cannot run the tracing, so the scenario offers the precomputed c
 rules = 224 variants (GitHub allows at most 256 jobs per matrix, so the full rebuild still runs one variant per job)
 (`tracer/scenario.py`: `WEB_TWH`, `WEB_DISPERSION`, …). Changing these lists changes what the workflow computes.
 The local Streamlit app (`app.py`) still computes any value directly.
+
+## Disk space on GitHub
+
+A runner has about 14 GB free. The full results of one scenario variant (every quarter-hour of every year) take
+hundreds of MB, so each variant is summarised right after it ran into the small file the page needs
+(`data/scenario_json/<key>.json`) and its full results are deleted; only these summaries are passed between jobs.

@@ -385,6 +385,9 @@ def main(argv: list[str] | None = None) -> None:
                 continue
             print(f"variant {i}: {s_}")
             run(Path(a.data), have, s_, use_swissgrid=not a.no_swissgrid)
+            if a.web:                                # GitHub: keep only the small summary for the page
+                from .web_export import summarise_scenario
+                summarise_scenario(Path(a.data), s_)
         return
     if a.command == "replication":
         from .replication import build
