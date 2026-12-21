@@ -154,6 +154,61 @@ def fig_layout(fig: go.Figure, y_title: str, height: int = 380) -> go.Figure:
     return fig
 
 
+# ---------------------------------------------------------------------------- source line and download of charts
+from tracer import figexport  # noqa: E402
+
+FIG = {"page": "", "head": "", "n": 0}          # headings seen on this page, to title the downloaded charts
+APP_URL = "https://www.hydrosuisse.ch"
+SRC_URL = {"entsoe": "https://transparency.entsoe.eu/",
+           "swissgrid": "https://www.swissgrid.ch/de/home/operation/grid-data/generation.html",
+           "lic": "https://creativecommons.org/licenses/by-sa/4.0/"}
+
+
+def subheader(text: str, **kw):
+    FIG["head"] = text
+    return st.subheader(text, **kw)
+
+
+def header(text: str, **kw):
+    FIG["head"] = text
+    return st.header(text, **kw)
+
+
+def h4(text: str):
+    FIG["head"] = text
+    return st.markdown(f"#### {text}")
+
+
+def source_line(markdown: bool) -> str:
+    def a(href, txt):
+        return f"[{txt}]({href})" if markdown else f'<a href="{href}">{txt}</a>'
+    return t("src_line", app=a(APP_URL, t("src_app")), entsoe=a(SRC_URL["entsoe"], "ENTSO-E"),
+             swissgrid=a(SRC_URL["swissgrid"], "Swissgrid"), factors=a(f"{APP_URL}?tab=factors", t("src_factors")),
+             lic=a(SRC_URL["lic"] + "deed." + lang, "CC BY-SA 4.0"))
+
+
+def show_fig(fig: go.Figure, title: str | None = None, modebar: bool = True, config: dict | None = None) -> None:
+    """Chart, then the source line with links and the downloads (PNG, SVG, PDF; 16:9, with title and source)."""
+    FIG["n"] += 1
+    own = fig.layout.title.text if fig.layout.title and fig.layout.title.text else None
+    head = title or " · ".join(x for x in (FIG["head"], own) if x) or FIG["page"]
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": modebar, "displaylogo": False,
+                                                  "modeBarButtonsToRemove": ["toImage"], **(config or {})})
+    c_src, c_dl = st.columns([5, 2], vertical_alignment="center")
+    c_src.caption(source_line(True))
+    name = f"co2-tracer_{page}_{figexport.slug(head)}"
+    for col, fmt in zip(c_dl.columns(3), ("png", "svg", "pdf")):
+        def make(fmt=fmt, fig=fig, head=head):
+            try:
+                return figexport.render(fig, fmt, head, FIG["page"], source_line(False))
+            except figexport.ExportUnavailable as e:
+                return f"{t('dl_unavailable')}\n\n{e}".encode()
+        col.download_button(fmt.upper(), data=make, file_name=f"{name}.{fmt}",
+                            mime={"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}[fmt],
+                            key=f"dl_{page}_{FIG['n']}_{fmt}", type="tertiary", help=t("dl_label"),
+                            on_click="ignore")
+
+
 # ---------------------------------------------------------------------------- data and filters (top of the page)
 # The data folder and the ENTSO-E token are never shown: data come from TRACER_DATA (default "data"); downloads run
 # from the terminal (python -m tracer.pipeline all, token from the ENTSOE_TOKEN environment variable) or online in
@@ -447,7 +502,7 @@ def _step_move(delta: int) -> None:
 
 def render_intro():
     st.markdown(t("intro_text"))
-    st.subheader(t("intro_pool_h"))
+    subheader(t("intro_pool_h"))
     titles = t("step_titles").split("|")
     if "intro_step" not in st.session_state:
         st.session_state["intro_step"] = 1
@@ -455,10 +510,11 @@ def render_intro():
                          format_func=lambda k: f"{k} · {titles[k - 1]}", label_visibility="collapsed")
     step = int(st.session_state["intro_step"] or 1)
     left, right = st.columns([3, 2], gap="large")
-    left.plotly_chart(intro_map(step), width="stretch",
-                      config={"displayModeBar": False, "scrollZoom": False, "topojsonURL": "app/static/topojson/"})
+    with left:
+        show_fig(intro_map(step), f"{t('intro_step')} {step} · {titles[step - 1]}", modebar=False,
+                 config={"scrollZoom": False, "topojsonURL": "app/static/topojson/"})
     with right:
-        st.markdown(f"#### {t('intro_step')} {step} · {titles[step - 1]}")
+        h4(f"{t('intro_step')} {step} · {titles[step - 1]}")
         st.markdown(t(f"step_text_{step}"))
         with st.container(border=True):
             st.html(f'<div style="background:#00335D;color:#fff;font-size:.78rem;letter-spacing:.08em;'
@@ -467,7 +523,7 @@ def render_intro():
         fb = pool_bars(step)
         if fb is not None:
             st.caption(t("pool_bar_title"))
-            st.plotly_chart(fb, width="stretch", config={"displayModeBar": False})
+            show_fig(fb, t("pool_bar_title"), modebar=False)
         b1, b2 = st.columns(2)
         b1.button(t("intro_prev"), on_click=_step_move, args=(-1,), disabled=step == 1, width="stretch",
                   icon=":material/arrow_back:")
@@ -477,7 +533,7 @@ def render_intro():
             link_to("tab_method", "link_intro_method")
     st.caption(t("intro_example_note"))
 
-    st.subheader(t("intro_merit_h"))
+    subheader(t("intro_merit_h"))
     c1, c2 = st.columns([2, 3], gap="large")
     c1.markdown(t("intro_merit_text"))
     c2.plotly_chart(merit_chart(), width="stretch", config={"displayModeBar": False})
@@ -497,11 +553,11 @@ def render_overview():
                 t("kpi_of_imported", a=f"{total['imp_reexported'] / 4e6:.1f}", b=f"{total['I'] / 4e6:.1f}"),
                 delta_color="off", delta_arrow="off")
 
-    st.subheader(t("monthly_int"))
+    subheader(t("monthly_int"))
     fig = go.Figure()
     for m in ("cons", "prod", "marg", "stat"):
         lines_both(fig, monthly.index, monthly, f"int_{m}__{{s}}", t("m_" + m), MEASURE_COLOR[m])
-    st.plotly_chart(fig_layout(fig, GU), width="stretch")
+    show_fig(fig_layout(fig, GU))
     st.caption(t("both_sets_note") + " " + t("overview_caption"))
 
     loc = d.copy()
@@ -548,12 +604,12 @@ def render_explorer():
         name = t.country(key) if stack_by == "origin" else t.group(key)
         fig.add_scatter(x=w.index, y=w[col], stackgroup="c", mode="lines", line=dict(width=0.5, color="white"),
                         fillcolor=color, name=name, hovertemplate="%{y:,.0f} MW")
-    st.plotly_chart(fig_layout(fig, t("mw_consumed"), 360), width="stretch")
+    show_fig(fig_layout(fig, t("mw_consumed"), 360))
 
     fig2 = go.Figure()
     for m in ("cons", "prod", "marg", "stat"):
         lines_both(fig2, w.index, w, f"int_{m}__{{s}}", t("m_" + m), MEASURE_COLOR[m])
-    st.plotly_chart(fig_layout(fig2, GU, 340), width="stretch")
+    show_fig(fig_layout(fig2, GU, 340))
     st.caption(t("both_sets_note"))
 
     fig3 = go.Figure()
@@ -561,7 +617,7 @@ def render_explorer():
     fig3.add_scatter(x=w.index, y=-w["E"], name=t("exports_neg"), line=dict(color=PALETTE[0], width=2))
     fig3.add_scatter(x=w.index, y=w["imp_reexported"], name=t("reexp_pooled"),
                      line=dict(color=PALETTE[6], width=2, dash="dot"))
-    st.plotly_chart(fig_layout(fig3, "MW", 280), width="stretch")
+    show_fig(fig_layout(fig3, "MW", 280))
     with st.expander(t("table_download")):
         st.dataframe(w, width="stretch", height=250)
         st.download_button(t("download_period"), w.to_csv().encode(), "ch_15min.csv")
@@ -580,7 +636,7 @@ def render_imports():
     fig.add_bar(x=monthly.index, y=monthly["imp_reexported"] / 4e6, name=t("all_borders_reexp"),
                 marker_color="#c9c9c9", hovertemplate="%{y:.2f} TWh")
     fig.update_layout(barmode="stack", bargap=0.15)
-    st.plotly_chart(fig_layout(fig, t("twh_month")), width="stretch")
+    show_fig(fig_layout(fig, t("twh_month")))
 
     fig = go.Figure()
     fig.add_scatter(x=monthly.index, y=monthly["imp_consumed"] / monthly["D"], name=t("share_cons_imports"),
@@ -590,7 +646,7 @@ def render_imports():
     fig.add_scatter(x=monthly.index, y=monthly["transit_swissgrid"] / monthly["I"], name=t("ref_swissgrid"),
                     line=dict(color="#8c8c8c", width=2, dash="dot"), hovertemplate="%{y:.0%}")
     fig.update_yaxes(tickformat=".0%", rangemode="tozero")
-    st.plotly_chart(fig_layout(fig, t("share")), width="stretch")
+    show_fig(fig_layout(fig, t("share")))
     st.caption(t("imports_caption"))
 
     rows = []
@@ -684,7 +740,7 @@ def render_patterns():
                         line=dict(color=PALETTE[0], width=2, dash=LINE_STYLE[s]),
                         hovertemplate="%{x:.0f} % · %{y:.0f} " + GU + "<extra></extra>")
     fig.update_xaxes(title=t("pct_intervals"))
-    st.plotly_chart(fig_layout(fig, t("sorted_int"), 300), width="stretch")
+    show_fig(fig_layout(fig, t("sorted_int"), 300))
 
 
 # ---------------------------------------------------------------------------- marginal
@@ -695,7 +751,7 @@ def render_marginal():
     fig = go.Figure()
     for m in ("cons", "marg", "stat"):
         lines_both(fig, monthly.index, monthly, f"int_{m}__{{s}}", t("m_" + m), MEASURE_COLOR[m])
-    st.plotly_chart(fig_layout(fig, GU), width="stretch")
+    show_fig(fig_layout(fig, GU))
     st.caption(t("both_sets_note") + " " + t("marg_caption"))
 
     st.markdown(f"**{t('mef_table')}**")
@@ -860,7 +916,7 @@ def render_scenario():
                        t("sc_kpi_delta", d=f"{n - b:+.1f}", b=f"{b:.0f}"), delta_color="inverse")
 
     # --- energy balance per winter (and summer, only if water is held back)
-    st.markdown(f"#### {t('sc_balance_winter')}")
+    h4(f"{t('sc_balance_winter')}")
     winter_m, summer_m, key = S._season_keys(changes.index)
     lab = np.where(winter_m, [f"{k}/{str(k + 1)[2:]}" for k in key], [f"{t('summer')} {k}" for k in key])
     dI = sum(changes[c] for c in changes if c.startswith("dI__"))
@@ -879,7 +935,7 @@ def render_scenario():
     if zones_b.empty or zones_s.empty:
         st.info(t("sc_need_baseline_zones"))
     else:
-        st.markdown(f"#### {t('sc_europe')}")
+        h4(f"{t('sc_europe')}")
         st.markdown(t("sc_eu_explain"))
         st.markdown(f"**{t('sc_eu_period', w=_winters_text(dw.index))}**")
 
@@ -931,7 +987,7 @@ def render_scenario():
         st.caption(t("sc_europe_caption"))
 
     # --- monthly charts, winter months only
-    st.markdown(f"#### {t('sc_monthly')}")
+    h4(f"{t('sc_monthly')}")
     m_base = _monthly_full(dw)
     m_scen = _monthly_full(scen_all.loc[dw.index])
     fig = go.Figure()
@@ -940,10 +996,10 @@ def render_scenario():
                         line=dict(color=PALETTE[0], width=2, dash=LINE_STYLE[s]), hovertemplate="%{y:.0f} " + GU)
         fig.add_scatter(x=m_scen.index, y=m_scen[f"int_cons__{s}"], name=f"{t('sc_scen')} · {t('short_' + s)}",
                         line=dict(color=PALETTE[2], width=2, dash=LINE_STYLE[s]), hovertemplate="%{y:.0f} " + GU)
-    st.plotly_chart(fig_layout(fig, GU), width="stretch")
+    show_fig(fig_layout(fig, GU))
     st.caption(t("both_sets_note"))
 
-    st.markdown(f"#### {t('sc_energy_chart')}")
+    h4(f"{t('sc_energy_chart')}")
     loc_idx = dw.index.tz_convert("Europe/Zurich")
     mc = pd.Series(changes["H"].reindex(dw.index).to_numpy(), index=loc_idx)
     mI0 = pd.Series(dw["I"].to_numpy(), index=loc_idx)
@@ -958,7 +1014,7 @@ def render_scenario():
                     hovertemplate="%{y:.2f} TWh")
     fig.add_scatter(x=e1.index, y=e1, name=t("sc_imp_scen"), line=dict(color=PALETTE[1], width=2, dash="dash"),
                     hovertemplate="%{y:.2f} TWh")
-    st.plotly_chart(fig_layout(fig, "TWh"), width="stretch")
+    show_fig(fig_layout(fig, "TWh"))
     st.caption(t("sc_caveat"))
 
 
@@ -982,7 +1038,7 @@ def render_factors():
     num = {s_: st.column_config.NumberColumn(t(f"col_{s_}"), format="%.1f") for s_ in SETS}
 
     # --- 1. Switzerland: the value actually used for every technology, and where it comes from
-    st.subheader(t("fac_h_ch"))
+    subheader(t("fac_h_ch"))
     st.caption(t("fac_ch_caption"))
     ch_rows = wide[wide.country == "CH"].set_index("mode")
     prod = _swiss_production_twh()
@@ -1019,7 +1075,7 @@ def render_factors():
         st.caption(t("storage_endo_caption"))
 
     # --- 2. Fallback values
-    st.subheader(t("fac_h_default"))
+    subheader(t("fac_h_default"))
     st.caption(t("fac_default_caption"))
     dflt = wide[wide.country == "DEFAULT"].copy()
     dflt["mode"] = dflt["mode"].map(t.mode)
@@ -1027,7 +1083,7 @@ def render_factors():
                  column_config={"mode": t("col_tech"), **num, "source": t("col_source")})
 
     # --- 3. Every other country with its own values
-    st.subheader(t("fac_h_other"))
+    subheader(t("fac_h_other"))
     oth = wide[~wide.country.isin(["CH", "DEFAULT"])].copy()
     oth["mode"] = oth["mode"].map(t.mode)
     oth["country"] = oth["country"].map(lambda z: f"{t.country(z)} ({z})")
@@ -1042,25 +1098,25 @@ def render_factors():
 def render_method():
     parts = t("method_text").strip().split("\n### ")          # [computed, two factor sets, factor source]
     parts = [p.split("\n", 1)[1] if "\n" in p else p for p in parts]
-    st.header(t("src_h_ef"))
+    header(t("src_h_ef"))
     st.markdown(parts[1])
     st.markdown(parts[2])
-    st.header(t("src_h_method"))
+    header(t("src_h_method"))
     st.markdown(parts[0])
     st.markdown(t("method_math"))
-    st.header(t("src_h_marg"))
+    header(t("src_h_marg"))
     st.markdown(t("marginal_intro"))
-    st.header(t("src_h_sc"))
+    header(t("src_h_sc"))
     st.markdown(t("sc_intro"))
     st.markdown(t("sc_options_text"))
-    st.header(t("src_h_assumptions"))
+    header(t("src_h_assumptions"))
     st.markdown(t("limitations_text"))
     st.markdown("- " + t("sc_caveat"))
     link_to("tab_refs", "link_refs", "tab_refs")
 
     link_to("tab_repro", "link_repro", "repl_h")
 
-    st.header(t("data_quality"))
+    header(t("data_quality"))
     q = pd.DataFrame({
         t("q_ch_gen"): raw.loc[d.index, "q_ch_gen_missing"],
         t("q_ch_flow"): raw.loc[d.index, "q_ch_flow_filled"],
@@ -1088,7 +1144,7 @@ def render_method():
 
 # ---------------------------------------------------------------------------- reproduction in R
 def render_repro():
-    st.subheader(t("repl_h"))
+    subheader(t("repl_h"))
     left, right = st.columns([3, 2], gap="large")
     with left:
         from tracer.replication import default_month
@@ -1121,7 +1177,7 @@ def render_repro():
 def render_refs():
     st.caption(t("refs_intro"))
     for key in ("data", "factors", "method", "policy", "software"):
-        st.subheader(t(f"refs_h_{key}"))
+        subheader(t(f"refs_h_{key}"))
         st.markdown("\n".join(f"- {r}" for r in sorted(REFS[key], key=str.lower)))
 
 
@@ -1130,12 +1186,15 @@ RENDER = dict(zip(PAGES, [render_intro, render_overview, render_explorer, render
                           render_patterns, render_marginal, render_scenario, render_factors, render_method, render_refs,
                           render_repro]))
 if page in METHOD_PAGES:
+    FIG["page"] = t("nav_methods")
     st.html(f'<h2 class="page">{t("nav_methods")}</h2>')
     with st.container(key="methsub"):           # small screens: the four parts of the method section as sub-tabs
         st.session_state["meth_sub"] = page
         st.pills(t("nav_methods"), METHOD_PAGES, key="meth_sub", label_visibility="collapsed",
                  format_func=lambda k: t(f"tab_{k}"), on_change=_from_pills, args=("meth_sub",))
 elif page in HEAD:
+    FIG["page"] = t(HEAD[page], years=years_label(show_years),
+                    season=t("season_winter" if page == "scenario" else f"season_{season}"))
     st.html('<h2 class="page">' + t(HEAD[page], years=years_label(show_years),
             season=t("season_winter" if page == "scenario" else f"season_{season}")) + '</h2>')
 RENDER[page]()

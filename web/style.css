@@ -142,3 +142,10 @@ details summary { cursor: pointer; color: var(--teal); }
   .toggle { grid-template-columns: 1fr; gap: 6px; }
   .kpi { border-left: 0; padding-left: 0; }
 }
+
+/* ---------- figure caption: source with links, download of the chart */
+figure.fig { margin: 0 0 18px; }
+figure.fig figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; font-size: .78rem;
+  color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; }
+figure.fig .dl { white-space: nowrap; }
+figure.fig .dl .link { font-size: .78rem; }

@@ -164,6 +164,15 @@ Natural Earth data), served by Streamlit (`.streamlit/config.toml`: `enableStati
 **Trying it without a token:** `python -m tracer.demo` writes invented data to `data_demo/`. Start the app with
 `TRACER_DATA=data_demo` (PowerShell: `$env:TRACER_DATA="data_demo"`). The demo numbers are not real.
 
+## Chart downloads and licence
+
+Every chart has a source line (hydrosuisse CO₂-tracer, data from ENTSO-E, Swissgrid, list of emission factors;
+licence CC BY-SA 4.0, all linked) and can be downloaded as PNG, SVG or PDF, always 16:9 (1600 × 900 px, PNG at
+1.5×), with title, period and source printed into the file.
+
+- Web page: works in the browser, nothing to install (PDF via the bundled jsPDF/svg2pdf, `web/vendor/pdf`).
+- Local app: needs `pip install kaleido` and Chrome; if Chrome is missing, run `plotly_get_chrome` once.
+
 ## Files
 
 ```

@@ -79,6 +79,7 @@ With the demo data: add `--data data_demo` to the first two commands.
 ## Scenario variants
 
 The static page cannot run the tracing, so the scenario offers the precomputed combinations:
-1, 2 or 3 TWh per winter × 4 dispersions × 2 replacement rules × 2 balancing rules = 48 variants
+0.5, 1.0, 1.1 … 2.0 (steps of 0.1), 2.5 or 3 TWh per winter × 4 dispersions × 2 replacement rules × 2 balancing
+rules = 224 variants (GitHub allows at most 256 jobs per matrix, so the full rebuild still runs one variant per job)
 (`tracer/scenario.py`: `WEB_TWH`, `WEB_DISPERSION`, …). Changing these lists changes what the workflow computes.
 The local Streamlit app (`app.py`) still computes any value directly.

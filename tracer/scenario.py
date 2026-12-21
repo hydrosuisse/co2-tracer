@@ -317,7 +317,9 @@ def scenario_dir(data_dir: Path, s: Settings) -> Path:
 
 
 # Variants precomputed for the web version (the static page cannot run the tracing itself).
-WEB_TWH = (1.0, 2.0, 3.0)
+# 0.5, then steps of 0.1 from 1 to 2, then 2.5 and 3 TWh per winter (written out, so the values are exact decimals
+# and match the folder names of variants computed earlier).
+WEB_TWH = (0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.5, 3.0)
 WEB_DISPERSION = ("flat", "net_imports", "import_co2", "price")
 WEB_REPLACE = ("imports", "domestic_first")
 WEB_REDISPATCH = ("merit", "average")

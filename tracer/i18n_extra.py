@@ -804,3 +804,25 @@ EXTRA.update({
               "Marginal view by merit order|every quarter-hour;"
               "Monthly values|month"},
 })
+
+# ---------------------------------------------------------------------------------------------------------------
+# Source line and download of every chart
+EXTRA.update({
+    "src_line": {"de": "Quelle: {app}, Daten von {entsoe}, {swissgrid}, {factors}. Lizenz: {lic}",
+                 "fr": "Source : {app}, données de {entsoe}, {swissgrid}, {factors}. Licence : {lic}",
+                 "en": "Source: {app}, data from {entsoe}, {swissgrid}, {factors}. License: {lic}"},
+    "src_app": {"de": "hydrosuisse CO₂-tracer", "fr": "hydrosuisse CO₂-tracer", "en": "hydrosuisse CO₂-tracer"},
+    "src_factors": {"de": "Liste der Emissionsfaktoren", "fr": "liste des facteurs d'émission",
+                    "en": "list of emission factors"},
+    "dl_label": {"de": "Herunterladen (16:9)", "fr": "Télécharger (16:9)", "en": "Download (16:9)"},
+    "dl_busy": {"de": "wird erstellt …", "fr": "en cours …", "en": "creating …"},
+})
+EXTRA.update({
+    "dl_unavailable": {
+        "de": "Grafik-Export nicht verfügbar. Bitte 'pip install kaleido' ausführen; falls Chrome fehlt, danach "
+              "'plotly_get_chrome'. Auf der Webseite funktioniert der Download ohne Installation.",
+        "fr": "Export des graphiques indisponible. Exécuter 'pip install kaleido' ; si Chrome manque, ensuite "
+              "'plotly_get_chrome'. Sur le site web, le téléchargement fonctionne sans installation.",
+        "en": "Chart export unavailable. Run 'pip install kaleido'; if Chrome is missing, then 'plotly_get_chrome'. "
+              "On the web page the download works without installing anything."},
+})

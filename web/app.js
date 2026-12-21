@@ -96,7 +96,129 @@ function chart(data, layout, height = 380, extra = {}) {
     family: getComputedStyle(document.body).fontFamily }, separators: sep, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
     xaxis: { showgrid: false }, yaxis: { gridcolor: "#ececec", zeroline: false } }, layout);
   requestAnimationFrame(() => Plotly.newPlot(d, data, lay, Object.assign({ displayModeBar: false, responsive: true }, extra)));
-  return d;
+  const fig = el("figure", { class: "fig" }, d);
+  const dl = el("span", { class: "dl" }, t("dl_label") + ": ",
+    ...["png", "svg", "pdf"].flatMap((f, i) => [i ? " · " : "", el("button", { class: "link", onclick: e => exportChart(d, f, e.target) }, f.toUpperCase())]));
+  const cap_ = el("figcaption", {}, el("span", { class: "src" }), dl);
+  cap_.firstChild.innerHTML = sourceLine(true);
+  fig.append(cap_);
+  return fig;
+}
+
+// ---------------------------------------------------------------------------- source line and chart download
+const SRC_URL = { entsoe: "https://transparency.entsoe.eu/",
+                  swissgrid: "https://www.swissgrid.ch/de/home/operation/grid-data/generation.html",
+                  lic: "https://creativecommons.org/licenses/by-sa/4.0/" };
+const pageURL = () => location.origin + location.pathname;
+function sourceLine(html) {
+  const a = (href, txt) => html ? `<a href="${href}" target="_blank" rel="noopener">${txt}</a>` : `<a href="${href}">${txt}</a>`;
+  return t("src_line", { app: a(pageURL(), t("src_app")), entsoe: a(SRC_URL.entsoe, "ENTSO-E"),
+    swissgrid: a(SRC_URL.swissgrid, "Swissgrid"), factors: a(`${pageURL()}?lang=${state.lang}&tab=factors`, t("src_factors")),
+    lic: a(SRC_URL.lic + "deed." + state.lang, "CC BY-SA 4.0") });
+}
+function chartTitle(gd) {
+  // nearest heading above the chart, plus the page heading (method, years, season)
+  const own = gd.layout && gd.layout.title && gd.layout.title.text;
+  let h = null, n = gd.closest("figure");
+  for (let p = n; p && !h; p = p.parentElement) {
+    for (let q = p.previousElementSibling; q && !h; q = q.previousElementSibling)
+      if (/^H[23]$/.test(q.tagName)) h = q.textContent; else if (q.querySelector) { const hs = q.querySelectorAll("h2, h3"); if (hs.length) h = hs[hs.length - 1].textContent; }
+    if (p.id === "main") break;
+  }
+  const page = document.querySelector("h2.page");
+  const main = [h, own].filter(Boolean).join(" · ") || (page ? page.textContent : "");
+  const sub = page && page.textContent !== main ? page.textContent : "";
+  return { main, sub };
+}
+const loadScript = src => new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.head.append(s); });
+async function fontB64(url) {
+  const buf = new Uint8Array(await (await fetch(url)).arrayBuffer()); let s = "";
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+// Computer Modern has no subscript-two glyph: exports write CO<sub>2</sub> instead of CO₂.
+// (The PDF converter cannot shift text down, so the PDF gets a plain CO2.)
+const subTwo = (v, pdf) => JSON.parse(JSON.stringify(v).replace(/₂/g, pdf ? "2" : "<sub>2</sub>"));
+let fontCss = null;
+async function embeddedFonts() {      // @font-face rules with the fonts inline, so SVG and PNG keep Computer Modern
+  return fontCss ||= (await Promise.all([["cmu-serif-500-roman", 400, "normal"], ["cmu-serif-700-roman", 700, "normal"]].map(
+    async ([f, w, st]) => `@font-face{font-family:'CMU Serif';font-weight:${w};font-style:${st};src:url(data:font/woff2;base64,${await fontB64(`fonts/${f}.woff2`)}) format('woff2');}`))).join("");
+}
+const withFonts = (svg, css) => svg.replace(/(<svg[^>]*>)/, `$1<defs><style>${css}</style></defs>`);
+function svgToPng(svg, w, h) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    img.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      c.toBlob(b => ok(URL.createObjectURL(b)), "image/png"); };
+    img.onerror = fail; img.src = url;
+  });
+}
+let pdfReady = null;
+function loadPdf() {
+  return pdfReady ||= (async () => {
+    await loadScript("vendor/pdf/jspdf.umd.min.js"); await loadScript("vendor/pdf/svg2pdf.umd.min.js");
+    return { normal: await fontB64("vendor/pdf/cmu-serif-500.ttf"), bold: await fontB64("vendor/pdf/cmu-serif-700.ttf") };
+  })();
+}
+function save(href, name) { const a = document.createElement("a"); a.href = href; a.download = name; document.body.append(a); a.click(); a.remove(); }
+async function exportChart(gd, fmt, btn) {
+  const W = 1600, H = 900, k = 1.55;             // always 16:9; fonts and margins scaled to the larger canvas
+  const old = btn.textContent; btn.textContent = t("dl_busy"); btn.disabled = true;
+  const box = el("div", { style: `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px` }); document.body.append(box);
+  try {
+    const lay = JSON.parse(JSON.stringify(gd.layout)), m = lay.margin || {};
+    const { main, sub } = chartTitle(gd);
+    const legendBelow = lay.showlegend !== false && lay.legend && lay.legend.orientation === "h";
+    Object.assign(lay, { width: W, height: H, autosize: false,
+      font: Object.assign({}, lay.font, { size: Math.round(((lay.font || {}).size || 13) * k), family: "CMU Serif, serif" }),
+      title: { text: sub ? `${main}<br><span style="font-size:${Math.round(16 * k)}px;color:#5f7488">${sub}</span>` : main,
+               x: 0.012, xanchor: "left", y: 0.975, yanchor: "top", font: { size: Math.round(19 * k), color: NAVY } },
+      margin: { l: Math.max(70, (m.l || 0) * k), r: Math.max(30, (m.r || 0) * k), t: sub ? 125 : 95,
+                b: Math.max(40, (m.b || 0) * k) + (legendBelow ? 95 : 60) } });
+    lay.annotations = (lay.annotations || []).concat([{ xref: "paper", yref: "paper", x: 0, xanchor: "left", y: 0, yanchor: "bottom",
+      yshift: -(lay.margin.b - 14), showarrow: false, align: "left", text: sourceLine(false),
+      font: { size: Math.round(10.5 * k), color: "#5f7488" } }]);
+    if (lay.geo) lay.geo.domain = { x: [0, 1], y: [0, 1] };
+    await Plotly.newPlot(box, subTwo(gd.data, fmt === "pdf"), subTwo(lay, fmt === "pdf"), { staticPlot: true });
+    // a long legend below the plot must not run into the source line
+    for (let i = 0; i < 3; i++) {
+      const leg = box.querySelector("g.legend"); if (!leg || !legendBelow) break;
+      const over = leg.getBoundingClientRect().bottom - box.getBoundingClientRect().top - (H - 48);
+      if (over <= 1) break;
+      lay.margin.b += Math.ceil(over); const ai = lay.annotations.length - 1;
+      await Plotly.relayout(box, { "margin.b": lay.margin.b, [`annotations[${ai}].yshift`]: -(lay.margin.b - 14) });
+    }
+    await document.fonts.ready;
+    const name = `co2-tracer_${state.tab}_${(main || "chart").replace(/₂/g, "2").toLowerCase().replace(/[^a-z0-9äöüéèà]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)}`;
+    const url = await Plotly.toImage(box, { format: "svg", width: W, height: H });
+    const svgText = decodeURIComponent(url.slice(url.indexOf(",") + 1));
+    if (fmt === "png") save(await svgToPng(withFonts(svgText, await embeddedFonts()), W * 1.5, H * 1.5), name + ".png");
+    else {
+      if (fmt === "svg") save(URL.createObjectURL(new Blob([withFonts(svgText, await embeddedFonts())], { type: "image/svg+xml" })), name + ".svg");
+      else {
+        const f = await loadPdf();
+        const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "pt", format: [W * 0.75, H * 0.75] });
+        doc.addFileToVFS("cmu-500.ttf", f.normal); doc.addFont("cmu-500.ttf", "CMU Serif", "normal");
+        doc.addFileToVFS("cmu-700.ttf", f.bold); doc.addFont("cmu-700.ttf", "CMU Serif", "bold");
+        const svgEl = new DOMParser().parseFromString(svgText, "image/svg+xml").documentElement;
+        const holder = el("div", { style: "position:fixed;left:-20000px;top:0" }); holder.append(svgEl); document.body.append(holder);
+        // svg2pdf drops text inside links: note where each link is, unwrap it, and add the link areas to the PDF
+        const r0 = svgEl.getBoundingClientRect(), sx = W * 0.75 / r0.width, sy = H * 0.75 / r0.height, links = [];
+        for (const a of [...svgEl.querySelectorAll("a")]) {
+          const r = a.getBoundingClientRect(), href = a.getAttribute("href") || a.getAttribute("xlink:href");
+          if (href && r.width) links.push([(r.left - r0.left) * sx, (r.top - r0.top) * sy, r.width * sx, r.height * sy, href]);
+          a.replaceWith(...a.childNodes);
+        }
+        await doc.svg(svgEl, { x: 0, y: 0, width: W * 0.75, height: H * 0.75 });
+        for (const [x, y, w, h, href] of links) doc.link(x, y, w, h, { url: href });
+        holder.remove();
+        doc.setProperties({ title: main, subject: sub, creator: "hydrosuisse CO2-tracer", keywords: "CC BY-SA 4.0" });
+        save(URL.createObjectURL(doc.output("blob")), name + ".pdf");
+      }
+    }
+  } catch (e) { console.error(e); alert("Export: " + e.message); }
+  finally { Plotly.purge(box); box.remove(); btn.textContent = old; btn.disabled = false; }
 }
 const setLabel = s => t("set_" + s), short = s => t("short_" + s);
 const monthsShort = () => t("months").split(",");
