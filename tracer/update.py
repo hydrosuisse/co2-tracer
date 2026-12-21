@@ -170,7 +170,7 @@ def active_winter(now: pd.Timestamp) -> int | None:
     """Winter (key = year of its October) whose data can still change: the refresh re-reads the last 7 days, so
     a winter counts until 8 days after its end. None in summer."""
     from . import scenario as S
-    for t in (now, now - pd.Timedelta(days=8)):
+    for t in (now, now - pd.Timedelta(days=15)):
         loc = t.tz_convert("Europe/Zurich")
         if loc.month in S.WINTER_MONTHS:
             return loc.year if loc.month >= 10 else loc.year - 1
