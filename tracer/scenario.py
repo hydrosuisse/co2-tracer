@@ -15,6 +15,11 @@
    that its demand stays unchanged too: if Switzerland imports less or exports more, the neighbour
    produces less, either at its merit-order margin (most expensive fossil technology first, then flexible
    hydro, then nuclear, then pro rata) or pro rata across its whole generation mix ("average").
+Reserve power plants (optional, "what if"): 583 MW of thermal reserve plants (UVEK selection of May 2025) run
+   either when the Swiss day-ahead auction does not clear (price at the technical maximum) or for a fixed energy
+   per winter in the most expensive quarter-hours. On the network they act like any additional Swiss production
+   (same replacement and re-dispatch rules); they are traced in the reservoir slot, and their own emissions are
+   added per fuel afterwards (natural gas or HVO), so the fuel can be switched without re-tracing.
 4. Re-tracing. The modified network is traced again for the whole of Europe with the pooled rule, so
    the lower carbon intensity of Swiss exports, and of neighbours whose generation fell, propagates to
    every country's consumption mix, including loop flows back into Switzerland.
@@ -40,6 +45,12 @@ WASTA_TOTAL_MW = 16475.0
 WASTA_STORAGE_SHARE = 0.493 + 0.213
 STORAGE_TURBINE_MW = round(WASTA_TOTAL_MW * WASTA_STORAGE_SHARE)
 SUMMER_MONTHS = (4, 5, 6, 7, 8, 9)
+# Reserve power plants selected by UVEK in May 2025: Monthey 55, Sisslerfeld 1 13, Stein 44, Sisslerfeld 2 180,
+# Auhafen 291 MW.
+RESERVE_MW = 583.0
+# Missing market clearing: the Swiss day-ahead auction ends at its technical maximum price (3000 EUR/MWh until
+# 2022, 4000 since); taken as reached from 3000 EUR/MWh.
+CLEARING_PRICE = 3000.0
 # Swiss production that new storage hydro may displace, most expensive first.
 DISPLACEABLE_CH = ["oil", "oil_shale", "peat", "other", "coal_gas", "gas", "hard_coal", "lignite"]
 # Order in which a neighbour reduces generation under merit-order re-dispatch (most expensive first).
@@ -55,9 +66,14 @@ class Settings:
     replace: str = "imports"                # imports | domestic_first
     summer_shift: float = 0.0               # kept for old settings; the app no longer offers it
     redispatch: str = "merit"               # merit | average
+    reserve: str = "off"                    # off | clearing | fixed (reserve power plants, RESERVE_MW)
+    reserve_twh: float = 0.0                # fixed: energy per winter
 
     def key(self) -> str:
-        return hashlib.sha1(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()[:10]
+        d = asdict(self)
+        if self.reserve == "off":           # variants without reserve keep the keys they had before
+            d.pop("reserve"), d.pop("reserve_twh")
+        return hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
 
 
 # ---------------------------------------------------------------------------- dispatch
@@ -162,6 +178,39 @@ def co2_weights(base: pd.DataFrame) -> pd.Series:
         pooled = np.where(tot > 0, (g @ f) / np.where(tot > 0, tot, 1), 0)
         w += base[f"imp__{nb}"].to_numpy(dtype=float) * pooled
     return w
+
+
+def reserve_dispatch(base: pd.DataFrame, s: Settings, prices: pd.Series | None) -> pd.Series:
+    """Output of the reserve power plants (MW) per quarter-hour."""
+    idx = base.index
+    R = np.zeros(len(idx))
+    if s.reserve == "off":
+        return pd.Series(R, index=idx, name="R")
+    pr = prices.reindex(idx).to_numpy(dtype=float) if prices is not None else np.full(len(idx), np.nan)
+    winter, _, key = _season_keys(idx)
+    if s.reserve == "clearing":
+        R[winter & (np.nan_to_num(pr, nan=-np.inf) >= CLEARING_PRICE)] = RESERVE_MW
+    elif s.reserve == "fixed":
+        netimp = np.clip(base["I"].to_numpy() - base["E"].to_numpy(), 0, None)
+        for k in np.unique(key[winter]):
+            sel = winter & (key == k)
+            target = s.reserve_twh * 1e6 * sel.sum() / _full_count("winter", int(k))
+            rank = pr[sel] if np.isfinite(pr[sel]).any() else netimp[sel]   # no prices: highest net imports
+            p, _ = price_fill(target, rank, RESERVE_MW)
+            R[sel] = p
+    return pd.Series(R, index=idx, name="R")
+
+
+def clearing_hits(data_dir: Path) -> int:
+    """Winter quarter-hours in which the Swiss day-ahead price reached the technical maximum (all years)."""
+    raw = Path(data_dir) / "raw" / "price"
+    n = 0
+    for p in raw.glob("CH_*.parquet"):
+        x = pd.read_parquet(p).iloc[:, 0]
+        if len(x):
+            m = x.index.tz_convert("Europe/Zurich").month
+            n += int(((x >= CLEARING_PRICE) & np.isin(m, WINTER_MONTHS)).sum())
+    return n
 
 
 def dispatch(base: pd.DataFrame, s: Settings, prices: pd.Series | None = None) -> tuple[pd.Series, pd.DataFrame]:
@@ -325,9 +374,27 @@ WEB_REPLACE = ("imports", "domestic_first")
 WEB_REDISPATCH = ("merit", "average")
 
 
-def web_grid() -> list[Settings]:
-    return [Settings(twh_per_winter=w, dispersion=d, replace=r, redispatch=x)
-            for w in WEB_TWH for d in WEB_DISPERSION for r in WEB_REPLACE for x in WEB_REDISPATCH]
+# With reserve power plants: hydro 0 (nothing to spread, so one dispersion), 1 or 2 TWh.
+WEB_RES_TWH = (0.0, 1.0, 2.0)
+WEB_RES_FIXED = (0.25, 0.5, 1.0)
+
+
+def web_grid(data_dir: Path | None = None) -> list[Settings]:
+    """Variants for the web page. Reserve plants on "missing market clearing" are included only if that ever
+    happened in the data (data_dir given); otherwise they change nothing and the page shows the variant without."""
+    out = [Settings(twh_per_winter=w, dispersion=d, replace=r, redispatch=x)
+           for w in WEB_TWH for d in WEB_DISPERSION for r in WEB_REPLACE for x in WEB_REDISPATCH]
+    modes = [("fixed", t) for t in WEB_RES_FIXED]
+    if data_dir is not None and clearing_hits(data_dir) > 0:
+        modes.append(("clearing", 0.0))
+    for w in WEB_RES_TWH:
+        for d in (("flat",) if w == 0 else WEB_DISPERSION):
+            for r in WEB_REPLACE:
+                for x in WEB_REDISPATCH:
+                    for m, t in modes:
+                        out.append(Settings(twh_per_winter=w, dispersion=d, replace=r, redispatch=x,
+                                            reserve=m, reserve_twh=t))
+    return out
 
 
 def run(data_dir: Path, years: list[int], s: Settings, use_swissgrid: bool = True,
@@ -341,9 +408,17 @@ def run(data_dir: Path, years: list[int], s: Settings, use_swissgrid: bool = Tru
     base = analysis.load(data_dir, years)
     if progress:
         progress(0.02, "dispatch")
-    H, summary = dispatch(base, s, load_prices(data_dir, base.index) if s.dispersion == "price" else None)
+    need_prices = s.dispersion == "price" or s.reserve != "off"
+    prices = load_prices(data_dir, base.index) if need_prices else None
+    H, summary = dispatch(base, s, prices)
     out = scenario_dir(data_dir, s)
     (out / "results").mkdir(parents=True, exist_ok=True)
+    if s.reserve != "off":
+        # On the network the reserve output acts like further Swiss production (traced in the reservoir slot);
+        # its own emissions are added per fuel in the export (see web_export).
+        R = reserve_dispatch(base, s, prices)
+        save_parquet(R.to_frame(), out / "reserve.parquet")
+        H = H + R
     save_parquet(summary, out / "dispatch_summary.parquet")
     (out / "settings.json").write_text(json.dumps(asdict(s), indent=1))
     for n, y in enumerate(years):

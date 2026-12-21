@@ -200,7 +200,7 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
     # ---- scenario variants that have been computed
     zones_b = A.load_zones(data_dir, years)
     scen_index = []
-    for s in S.web_grid():
+    for s in S.web_grid(data_dir):
         sd = S.scenario_dir(data_dir, s)
         yrs = [y for y in years if (sd / "results" / f"ch_{y}.parquet").exists()]
         prev_file = Path(previous) / "scenarios" / f"{s.key()}.json" if previous else None
@@ -219,17 +219,31 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
         if body is None:
             continue
         scen_index.append({"key": s.key(), "twh": s.twh_per_winter, "disp": s.dispersion, "rep": s.replace,
-                           "red": s.redispatch})
+                           "red": s.redispatch, "res": s.reserve, "rtwh": s.reserve_twh})
         _write(dd / "scenarios" / f"{s.key()}.json", body)
 
-    # ---- replication package (R): one month of raw data + step-by-step script
+    # ---- reproduction package (R): one month of raw data, two step-by-step scripts and the values to compare.
+    # Kept under data/ (cached between daily runs); rebuilt only when the data of its years changed.
     replication = None
     try:
+        import zipfile
         from .replication import build as build_replication, default_month
         y_, m_ = default_month(data_dir)
         name = f"co2_reproduction_{y_}-{m_:02d}.zip"
-        build_replication(data_dir, out / "downloads" / name, y_, m_)
-        replication = {"file": f"downloads/{name}", "month": f"{y_}-{m_:02d}"}
+        target = dd / "downloads" / name
+        old_zip = Path(previous) / "downloads" / name if previous is not None else None
+        prev_meta = Path(previous) / "meta.json" if previous is not None else None
+        unchanged = fresh_from is not None and y_ < fresh_from[0]          # winter (y-1)/y: both years unchanged
+        if unchanged and old_zip.exists() and prev_meta.exists() and \
+                (json.loads(prev_meta.read_text()).get("replication") or {}).get("values"):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(old_zip, target)
+            replication = json.loads(prev_meta.read_text())["replication"]
+        else:
+            build_replication(data_dir, target, y_, m_)
+            with zipfile.ZipFile(target) as z:
+                values = json.loads(z.read("values.json")) if "values.json" in z.namelist() else None
+            replication = {"file": f"data/downloads/{name}", "month": f"{y_}-{m_:02d}", "values": values}
     except Exception as e:                      # e.g. pyreadr not installed: the page works without it
         print("replication package skipped:", e)
 
@@ -241,7 +255,13 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
             "categories": config.CATEGORIES,
             "data_until": (state or {}).get("data_until") or _data_until(d),
             "last_check": (state or {}).get("last_check"),
-            "replication": replication}
+            "replication": replication,
+            # Reserve power plants: emission factors per fuel (Electricity Maps, as for all Swiss factors: natural gas
+            # = EU gas value; HVO counted like biomass) and the factor of the slot they are traced in, to correct.
+            "reserve": {"mw": S.RESERVE_MW, "fixed": list(S.WEB_RES_FIXED), "hydro": list(S.WEB_RES_TWH),
+                        "clearing_price": S.CLEARING_PRICE, "clearing_hits": S.clearing_hits(data_dir),
+                        "ef": {f: {st: config.factor(st, "CH", cat) for st in SETS}
+                               for f, cat in (("gas", "gas"), ("hvo", "biomass"), ("slot", "hydro_reservoir"))}}}
     _write(dd / "meta.json", meta)
     _write(dd / "i18n.json", _translations())
 
@@ -293,6 +313,20 @@ def _scenario(sd: Path, years: list[int], base: pd.DataFrame, fac: A.Factors, zo
                         "dI": chl[[c for c in chl if c.startswith("dI__")]].sum(axis=1),
                         "dE": chl[[c for c in chl if c.startswith("dE__")]].sum(axis=1),
                         "dG": chl[[c for c in chl if c.startswith("dG__")]].sum(axis=1)})
+    # Reserve power plants: output R, and where it ends up by the pool rule in every quarter-hour: Swiss
+    # consumption (everything not exported, incl. pumping) or exports to each neighbour (first border only).
+    rp = sd / "reserve.parquet"
+    if rp.exists():
+        R = pd.read_parquet(rp)["R"].reindex(raw_s.index).fillna(0.0)
+        T = raw_s["T"].where(raw_s["T"] > 0)
+        share = (R / T).fillna(0.0)
+        rr = pd.DataFrame({"R": R, "Rc": R - share * raw_s["E"]})
+        for nb in config.SWISS_NEIGHBOURS:
+            if f"exp__{nb}" in raw_s:
+                rr[f"Rx__{nb}"] = share * raw_s[f"exp__{nb}"]
+        rr = _local(rr)
+        chg["H"] = chg["H"] - rr["R"].reindex(chg.index).fillna(0.0)    # H was hydro + reserve on the network
+        chg = chg.join(rr, how="left").fillna(0.0)
     cg = chg.groupby([chg.index.year, chg.index.month]).sum()
     mon = pd.concat([mb.add_prefix("b_"), ms.add_prefix("s_"), cg], axis=1).fillna(0)
     mon.index.names = ["year", "month"]

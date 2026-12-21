@@ -67,7 +67,7 @@ def test_daily_scenarios_only_for_running_winter(tmp_path, monkeypatch):
     write_demo(d, years=(2024, 2025))
     compute_year(d, 2024)
     compute_year(d, 2025)
-    monkeypatch.setattr(S, "web_grid", lambda: [S.Settings(twh_per_winter=1.0, dispersion="flat")])
+    monkeypatch.setattr(S, "web_grid", lambda data_dir=None: [S.Settings(twh_per_winter=1.0, dispersion="flat")])
     calls = []
     monkeypatch.setattr(U, "_scenario_job", lambda a: calls.append(a[1]) or "k")
     summer = pd.Timestamp("2025-07-01", tz="UTC")

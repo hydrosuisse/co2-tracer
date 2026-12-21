@@ -140,3 +140,27 @@ def test_headroom_limits_dispatch(demo):
     H, _ = S.dispatch(base, s, S.load_prices(demo, base.index))
     used = base.get("prod__hydro_reservoir", 0) + base.get("prod__hydro_pumped", 0)
     assert (H + used <= s.cap_mw + 1e-3).all()
+
+
+def test_reserve_fixed_amount_in_dearest_quarter_hours():
+    import numpy as np
+    import pandas as pd
+    from tracer import scenario as S
+    idx = pd.date_range("2024-10-01", "2025-04-01", freq="15min", tz="Europe/Zurich", inclusive="left").tz_convert("UTC")
+    base = pd.DataFrame({"I": 1000.0, "E": 0.0}, index=idx)
+    prices = pd.Series(np.arange(len(idx), dtype=float), index=idx)          # dearest at the end
+    s = S.Settings(twh_per_winter=0.0, reserve="fixed", reserve_twh=0.5)
+    R = S.reserve_dispatch(base, s, prices)
+    assert abs(R.sum() * 0.25 / 1e6 - 0.5) < 1e-6                           # 0.5 TWh in a full winter
+    assert R.max() <= S.RESERVE_MW + 1e-9
+    assert R.iloc[-1] == S.RESERVE_MW and R.iloc[0] == 0                    # dearest first
+    clear = S.reserve_dispatch(base, S.Settings(reserve="clearing"), prices.clip(upper=100))
+    assert clear.sum() == 0                                                  # price never at the maximum
+
+
+def test_reserve_keeps_old_keys_and_grid_size():
+    from tracer import scenario as S
+    assert S.Settings().key() == "7e58f3992d"          # unchanged key of the default variant (cached results)
+    g = S.web_grid()
+    assert len(g) == 224 + 108                           # 14x4x2x2 + (1+4+4)x2x2x3 fixed amounts
+    assert len({s.key() for s in g}) == len(g)

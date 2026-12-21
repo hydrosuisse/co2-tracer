@@ -386,6 +386,9 @@ def _hide_token(text: str) -> str:
     return re.sub(r"(securityToken=)[^&\s'\"]+", r"\1***", text)
 
 
+REQUEST_TIMEOUT = 45          # seconds per ENTSO-E request
+
+
 def fetch(token: str, years: Iterable[int], data_dir: Path, workers: int = 4,
           refresh_current_year: bool | Iterable[int] = False,
           progress: Callable[[int, int, str], None] | None = None) -> dict:
@@ -400,9 +403,18 @@ def fetch(token: str, years: Iterable[int], data_dir: Path, workers: int = 4,
     summary = {"planned": len(jobs), "ok": 0, "empty": 0, "failed": [], "partial": []}
     if not jobs:
         return summary
-    client = EntsoePandasClient(api_key=token, retry_count=2, retry_delay=10)
+    # A request that hangs is cut after REQUEST_TIMEOUT s and retried, instead of blocking a worker for minutes.
+    client = EntsoePandasClient(api_key=token, retry_count=2, retry_delay=5, timeout=REQUEST_TIMEOUT)
+    took: dict[str, float] = {}
 
     def work(job: Job):
+        t0 = time.monotonic()
+        try:
+            return _work(job)
+        finally:
+            took[job.label()] = time.monotonic() - t0
+
+    def _work(job: Job):
         res = _with_retry(lambda: _run_job(client, job), job)
         p = job.path(raw)
         if job.since is not None:                    # refresh: keep the cached file, replace only its tail
@@ -444,4 +456,7 @@ def fetch(token: str, years: Iterable[int], data_dir: Path, workers: int = 4,
                 summary["failed"].append(_hide_token(f"{j.label()}: {type(e).__name__}: {e}"))
             if progress:
                 progress(done, len(jobs), j.label())
+    slow = sorted(took.items(), key=lambda kv: -kv[1])[:5]
+    summary["slowest"] = [f"{k} {v:.0f}s" for k, v in slow]
+    log.info("fetch: %d requests, %d workers; slowest: %s", len(jobs), workers, ", ".join(summary["slowest"]))
     return summary

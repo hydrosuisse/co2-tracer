@@ -115,6 +115,11 @@ def data_until(data_dir: Path) -> str | None:
     return d.max().isoformat() if len(d) else None
 
 
+# Parallel ENTSO-E requests in the daily run: the requests are short (the last days only), the server is slow to
+# answer; ENTSO-E allows 400 requests per minute.
+DAILY_WORKERS = 10
+
+
 def update(data_dir: Path, token: str, scenarios: bool = False, web_out: Path | None = None,
            previous: Path | None = None, force: bool = False, use_swissgrid: bool = True) -> dict:
     from .fetch import fetch
@@ -128,7 +133,7 @@ def update(data_dir: Path, token: str, scenarios: bool = False, web_out: Path | 
     try:
         years = years_to_refresh(now)
         before = {y: fingerprint(data_dir, y) for y in years}
-        summary = fetch(token, years, data_dir, refresh_current_year=years)
+        summary = fetch(token, years, data_dir, refresh_current_year=years, workers=DAILY_WORKERS)
         after = {y: fingerprint(data_dir, y) for y in years}
         missing = [y for y in years if not (data_dir / "results" / f"ch_{y}.parquet").exists()]
         changed = sorted({y for y in years if before[y] != after[y] or force} | set(missing))
@@ -193,7 +198,7 @@ def _scenarios(data_dir: Path, now: pd.Timestamp, use_swissgrid: bool) -> tuple[
     if not years:
         return None
     have_prices = any((data_dir / "raw" / "price" / f"CH_{y}.parquet").exists() for y in years)
-    todo = [(data_dir, years, s, use_swissgrid) for s in S.web_grid() if s.dispersion != "price" or have_prices]
+    todo = [(data_dir, years, s, use_swissgrid) for s in S.web_grid(data_dir) if s.dispersion != "price" or have_prices]
     workers = max(1, min(len(todo), os.cpu_count() or 1))
     log.info("scenarios: winter %d/%s, %d variants, years %s, %d processes", k, str(k + 1)[2:], len(todo),
              years, workers)

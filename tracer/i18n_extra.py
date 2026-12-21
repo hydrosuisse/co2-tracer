@@ -826,3 +826,221 @@ EXTRA.update({
         "en": "Chart export unavailable. Run 'pip install kaleido'; if Chrome is missing, then 'plotly_get_chrome'. "
               "On the web page the download works without installing anything."},
 })
+
+# ---------------------------------------------------------------------------------------------------------------
+# Winter power: reserve power plants ("what if") and the double bars
+EXTRA.update({
+    "sc_twh0": {"de": "0 (nur Reservekraftwerke)", "fr": "0 (centrales de réserve seules)", "en": "0 (reserve plants only)"},
+    "sc_res": {"de": "Reservekraftwerke 583 MW («was wäre wenn»)", "fr": "Centrales de réserve 583 MW (« et si »)",
+               "en": "Reserve power plants 583 MW (“what if”)"},
+    "sc_res_what": {
+        "de": "Die fünf vom UVEK 2025 gewählten Reservekraftwerke (Monthey, Sisslerfeld 1 und 2, Stein, Auhafen), angenommen "
+              "für alle Winter ab 2016. **Bei fehlender Markträumung:** nur wenn der Schweizer Day-Ahead-Preis das technische "
+              "Maximum erreicht (ab 3000 €/MWh), wie im geltenden Recht. **Fixe Menge:** die gewählte Energie pro Winter, mit "
+              "bis zu 583 MW in den teuersten Viertelstunden; sie verdrängt dort den günstigeren Strom nach «Was wird ersetzt».",
+        "fr": "Les cinq centrales de réserve retenues par le DETEC en 2025 (Monthey, Sisslerfeld 1 et 2, Stein, Auhafen), "
+              "supposées disponibles pour tous les hivers depuis 2016. **En l'absence d'équilibre du marché :** seulement si le "
+              "prix day-ahead suisse atteint le maximum technique (dès 3000 €/MWh), comme le prévoit le droit en vigueur. "
+              "**Quantité fixe :** l'énergie choisie par hiver, jusqu'à 583 MW dans les quarts d'heure les plus chers ; elle y "
+              "remplace l'électricité meilleur marché selon « Ce qui est remplacé ».",
+        "en": "The five reserve power plants selected by DETEC in 2025 (Monthey, Sisslerfeld 1 and 2, Stein, Auhafen), assumed "
+              "for every winter since 2016. **Missing market clearing:** only when the Swiss day-ahead price reaches the "
+              "technical maximum (from 3000 €/MWh), as under current law. **Fixed amount:** the chosen energy per winter, at "
+              "up to 583 MW in the most expensive quarter-hours; there it displaces cheaper power as set under “What is "
+              "replaced”."},
+    "sc_res_off": {"de": "aus", "fr": "non", "en": "off"},
+    "sc_res_clearing": {"de": "bei fehlender Markträumung", "fr": "en l'absence d'équilibre du marché",
+                        "en": "on missing market clearing"},
+    "sc_res_fixed": {"de": "fixe Menge", "fr": "quantité fixe", "en": "fixed amount"},
+    "sc_res_amount": {"de": "Menge pro Winter", "fr": "Quantité par hiver", "en": "Amount per winter"},
+    "sc_res_never": {
+        "de": "2016–2026 hat der Schweizer Day-Ahead-Preis das technische Maximum nie erreicht: Die Reservekraftwerke wären "
+              "nie gelaufen und ändern nichts.",
+        "fr": "De 2016 à 2026, le prix day-ahead suisse n'a jamais atteint le maximum technique : les centrales de réserve "
+              "n'auraient jamais fonctionné et ne changent rien.",
+        "en": "From 2016 to 2026 the Swiss day-ahead price never reached the technical maximum: the reserve plants would "
+              "never have run and change nothing."},
+    "sc_res_only012": {
+        "de": "Mit Reservekraftwerken sind die Varianten für 0, 1 und 2 TWh Wasserkraft gerechnet. Bitte eine dieser Mengen wählen.",
+        "fr": "Avec centrales de réserve, les variantes sont calculées pour 0, 1 et 2 TWh d'hydraulique. Veuillez choisir "
+              "l'une de ces quantités.",
+        "en": "With reserve plants, the variants are computed for 0, 1 and 2 TWh of hydropower. Please choose one of these."},
+    "sc_fuel": {"de": "Brennstoff der Reservekraftwerke", "fr": "Combustible des centrales de réserve",
+                "en": "Fuel of the reserve plants"},
+    "sc_fuel_what": {
+        "de": "Ändert nur den Emissionsfaktor der Reservekraftwerke (Electricity Maps, wie alle Schweizer Faktoren): Erdgas "
+              "mit dem EU-Wert für Gas (direkt {gd}, Lebenszyklus {gl} g CO₂-eq/kWh), HVO wie Biomasse (direkt {hd}, "
+              "Lebenszyklus {hl}). Offene Gasturbinen haben einen tieferen Wirkungsgrad; ihr Faktor läge eher höher.",
+        "fr": "Ne change que le facteur d'émission des centrales de réserve (Electricity Maps, comme tous les facteurs "
+              "suisses) : gaz naturel avec la valeur UE du gaz (direct {gd}, cycle de vie {gl} g CO₂-éq./kWh), HVO comme la "
+              "biomasse (direct {hd}, cycle de vie {hl}). Les turbines à gaz à cycle ouvert ont un rendement plus faible ; "
+              "leur facteur serait plutôt plus élevé.",
+        "en": "Changes only the emission factor of the reserve plants (Electricity Maps, like all Swiss factors): natural "
+              "gas with the EU gas value (direct {gd}, life cycle {gl} g CO₂-eq/kWh), HVO like biomass (direct {hd}, life "
+              "cycle {hl}). Open-cycle gas turbines are less efficient; their factor would rather be higher."},
+    "sc_fuel_gas": {"de": "Erdgas (fossil)", "fr": "gaz naturel (fossile)", "en": "natural gas (fossil)"},
+    "sc_fuel_hvo": {"de": "HVO (CO₂-neutral)", "fr": "HVO (neutre en CO₂)", "en": "HVO (CO₂-neutral)"},
+    "sc_none": {"de": "Kein Zubau gewählt: Wasserkraft 0 TWh und keine Reservekraftwerke.",
+                "fr": "Aucun ajout choisi : 0 TWh d'hydraulique et pas de centrales de réserve.",
+                "en": "Nothing added: 0 TWh of hydropower and no reserve plants."},
+    "sc_k_int": {"de": "CO₂-eq-Intensität Verbrauchsmix, Winter · {set}", "fr": "Intensité CO₂-éq. du mix, hiver · {set}",
+                 "en": "CO₂-eq intensity of the consumption mix, winter · {set}"},
+    "sc_k_em": {"de": "Emissionen Schweizer Verbrauch, pro Winter · {set}",
+                "fr": "Émissions de la consommation suisse, par hiver · {set}",
+                "en": "Emissions of Swiss consumption, per winter · {set}"},
+    "sc_k_eu": {"de": "Wirkung in Europa, pro Winter · {set}", "fr": "Effet en Europe, par hiver · {set}",
+                "en": "Effect in Europe, per winter · {set}"},
+    "sc_l_hydro": {"de": "{d} gegenüber heute ({b}) mit {twh} TWh Zubau Wasserkraft, ohne Reservekraftwerke",
+                   "fr": "{d} par rapport à aujourd'hui ({b}) avec {twh} TWh d'hydraulique en plus, sans centrales de réserve",
+                   "en": "{d} compared with today ({b}) with {twh} TWh more hydropower, without reserve plants"},
+    "sc_l_res": {"de": "{d} gegenüber heute ({b}) mit {twh} TWh Wasserkraft und {mw} MW Reservekraftwerken ({what}, {fuel}) → {v}",
+                 "fr": "{d} par rapport à aujourd'hui ({b}) avec {twh} TWh d'hydraulique et {mw} MW de centrales de réserve "
+                       "({what}, {fuel}) → {v}",
+                 "en": "{d} compared with today ({b}) with {twh} TWh of hydropower and {mw} MW of reserve plants ({what}, "
+                       "{fuel}) → {v}"},
+    "sc_l_eu_hydro": {"de": "{d} mit {twh} TWh Wasserkraft, ohne Reservekraftwerke",
+                      "fr": "{d} avec {twh} TWh d'hydraulique, sans centrales de réserve",
+                      "en": "{d} with {twh} TWh of hydropower, without reserve plants"},
+    "sc_l_eu_res": {"de": "{d} mit {twh} TWh Wasserkraft und Reservekraftwerken ({inc} durch die Reservekraftwerke)",
+                    "fr": "{d} avec {twh} TWh d'hydraulique et centrales de réserve ({inc} dus aux centrales de réserve)",
+                    "en": "{d} with {twh} TWh of hydropower and reserve plants ({inc} from the reserve plants)"},
+    "sc_bar_hydro": {"de": "+{twh} TWh Wasserkraft", "fr": "+{twh} TWh d'hydraulique", "en": "+{twh} TWh hydropower"},
+    "sc_bar_res": {"de": "dazu Reservekraftwerke ({what}, {fuel})", "fr": "plus centrales de réserve ({what}, {fuel})",
+                   "en": "plus reserve plants ({what}, {fuel})"},
+    "sc_bar_both": {"de": "zusammen", "fr": "ensemble", "en": "together"},
+    "sc_eu_country_h": {"de": "Wirkung in Europa nach Land", "fr": "Effet en Europe par pays", "en": "Effect in Europe by country"},
+    "sc_eu_country_text": {
+        "de": "Änderung der Emissionen, die jedem Land über seinen Stromverbrauch zugerechnet werden (Flussverfolgung), "
+              "kt CO₂-eq pro Winter; «Europa gesamt» ist gleich wie bei der Produktion. Der zweite Balken beginnt an der "
+              "Spitze des ersten und zeigt, was die Reservekraftwerke dazu beitragen: nach rechts, wo sie mehr ausstossen, "
+              "als sie verdrängen. Ihre exportierten Emissionen sind dem Nachbarn zugerechnet, der den Schweizer Strom in "
+              "der jeweiligen Viertelstunde abnimmt.",
+        "fr": "Variation des émissions attribuées à chaque pays par sa consommation d'électricité (traçage des flux), kt "
+              "CO₂-éq. par hiver ; « Europe entière » est identique à la production. La deuxième barre part de l'extrémité "
+              "de la première et montre la contribution des centrales de réserve : vers la droite là où elles émettent plus "
+              "qu'elles ne remplacent. Leurs émissions exportées sont attribuées au voisin qui reçoit l'électricité suisse "
+              "pendant le quart d'heure concerné.",
+        "en": "Change in the emissions attributed to each country through its electricity consumption (flow tracing), kt "
+              "CO₂-eq per winter; “Europe in total” equals the production view. The second bar starts at the tip of the "
+              "first and shows what the reserve plants add: to the right where they emit more than they displace. Their "
+              "exported emissions are attributed to the neighbour that takes the Swiss power in that quarter-hour."},
+    "sc_winter_h": {"de": "Änderung der CO₂-eq-Intensität je Winter", "fr": "Variation de l'intensité CO₂-éq. par hiver",
+                    "en": "Change in CO₂-eq intensity per winter"},
+    "sc_winter_text": {"de": "Schweizer Verbrauchsmix, g CO₂-eq/kWh gegenüber heute.",
+                       "fr": "Mix de consommation suisse, g CO₂-éq./kWh par rapport à aujourd'hui.",
+                       "en": "Swiss consumption mix, g CO₂-eq/kWh compared with today."},
+    "sc_mean": {"de": "Mittel", "fr": "Moyenne", "en": "Mean"},
+    "sc_eu_all": {"de": "Europa gesamt", "fr": "Europe entière", "en": "Europe in total"},
+    "sc_res_twh": {"de": "Reservekraftwerke TWh", "fr": "Centrales de réserve TWh", "en": "Reserve plants TWh"},
+})
+EXTRA.update({
+    "sc_res_method": {
+        "de": "**Reservekraftwerke («was wäre wenn»).** Die 583 MW der fünf 2025 gewählten Reservekraftwerke werden für alle "
+              "Winter ab 2016 angenommen, obwohl sie frühestens ab 2030 bereitstehen. Sie laufen entweder bei fehlender "
+              "Markträumung (Schweizer Day-Ahead-Preis ab 3000 €/MWh; 2016–2026 nie erreicht) oder mit einer fixen Menge pro "
+              "Winter in den teuersten Viertelstunden. Im Netz wirken sie wie zusätzliche Schweizer Produktion, nach denselben "
+              "Regeln wie die Wasserkraft. Ihre Emissionen werden nach der Pool-Regel jeder Viertelstunde verteilt: der Teil im "
+              "Schweizer Verbrauch der Schweiz, der exportierte Teil dem Nachbarn, der ihn über die Grenze erhält (Weiterleitungen "
+              "darüber hinaus sind nicht verfolgt). Nicht berücksichtigt: ihr Einfluss auf den Faktor des Pumpspeicherstroms.",
+        "fr": "**Centrales de réserve (« et si »).** Les 583 MW des cinq centrales de réserve retenues en 2025 sont supposés "
+              "disponibles pour tous les hivers depuis 2016, bien qu'elles ne soient prêtes qu'à partir de 2030 au plus tôt. "
+              "Elles fonctionnent soit en l'absence d'équilibre du marché (prix day-ahead suisse dès 3000 €/MWh ; jamais "
+              "atteint de 2016 à 2026), soit pour une quantité fixe par hiver dans les quarts d'heure les plus chers. Sur le "
+              "réseau, elles agissent comme une production suisse supplémentaire, selon les mêmes règles que l'hydraulique. "
+              "Leurs émissions sont réparties selon la règle du pool à chaque quart d'heure : la part consommée en Suisse à la "
+              "Suisse, la part exportée au voisin qui la reçoit à la frontière (les transits au-delà ne sont pas suivis). Non "
+              "pris en compte : leur effet sur le facteur de l'électricité de pompage-turbinage.",
+        "en": "**Reserve power plants (“what if”).** The 583 MW of the five reserve plants selected in 2025 are assumed for "
+              "every winter since 2016, although they will be ready in 2030 at the earliest. They run either on missing market "
+              "clearing (Swiss day-ahead price from 3000 €/MWh; never reached 2016–2026) or for a fixed amount per winter in "
+              "the most expensive quarter-hours. On the network they act like additional Swiss production, under the same "
+              "rules as the hydropower. Their emissions are allocated by the pool rule in every quarter-hour: the part in Swiss "
+              "consumption to Switzerland, the exported part to the neighbour receiving it at the border (onward flows are not "
+              "followed). Not included: their effect on the factor of pumped-storage power."},
+})
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reproduction: two scripts and the values to compare
+EXTRA.update({
+    "repl_text": {
+        "de": "Ein Paket mit den ENTSO-E-Rohdaten eines Monats (.rds) und zwei R-Skripten (englisch kommentiert; dplyr, "
+              "tidyr, zoo und ggplot2). **`reproduction.R`** rechnet Methode 1 (Pooling) und die Merit-Order-Sicht "
+              "(Methode 2) Schritt für Schritt nach. **`reproduction_scenario.R`** baut darauf auf und rechnet eine "
+              "Variante des Winterstrom-Szenarios nach: +2 TWh Speicherwasserkraft, preisgeführt, ersetzt Importe, "
+              "Ausgleich nach Merit-Order, dazu Reservekraftwerke mit fixen 0,5 TWh. Beide vergleichen nach jedem "
+              "Schritt mit der App und geben am Schluss die Werte aus, die in der Tabelle unten stehen. Monat im Paket: "
+              "{month}.",
+        "fr": "Un paquet contenant les données brutes ENTSO-E d'un mois (.rds) et deux scripts R (commentés en anglais ; "
+              "dplyr, tidyr, zoo et ggplot2). **`reproduction.R`** refait pas à pas la méthode 1 (pool) et la vue selon "
+              "l'ordre de mérite (méthode 2). **`reproduction_scenario.R`** s'appuie dessus et refait une variante du "
+              "scénario d'électricité d'hiver : +2 TWh d'hydraulique à accumulation, guidée par les prix, remplaçant les "
+              "importations, compensation selon l'ordre de mérite, plus centrales de réserve avec 0,5 TWh fixes. Les deux "
+              "comparent chaque étape à l'application et affichent à la fin les valeurs du tableau ci-dessous. Mois du "
+              "paquet : {month}.",
+        "en": "A package with one month of raw ENTSO-E data (.rds) and two R scripts (English comments; dplyr, tidyr, zoo "
+              "and ggplot2). **`reproduction.R`** recomputes method 1 (pooling) and the merit-order view (method 2) step by "
+              "step. **`reproduction_scenario.R`** builds on it and recomputes one variant of the winter-power scenario: +2 "
+              "TWh of storage hydropower, price-guided, replacing imports, merit-order balancing, plus reserve plants with "
+              "a fixed 0.5 TWh. Both compare every step with the app and print at the end the values in the table below. "
+              "Month in the package: {month}."},
+    "repro_values_h": {"de": "Werte zum Vergleich", "fr": "Valeurs à comparer", "en": "Values to compare"},
+    "repro_values_text": {
+        "de": "Diese Werte hat die App für den Monat {month} berechnet. Die beiden Skripte geben am Schluss dieselbe Tabelle "
+              "aus («Values to compare»); stimmen die Zahlen überein, ist die Rechnung nachvollzogen. In g CO₂-eq/kWh, "
+              "Mittel über den Monat, sofern nicht anders angegeben.",
+        "fr": "Ces valeurs ont été calculées par l'application pour le mois {month}. Les deux scripts affichent à la fin le "
+              "même tableau (« Values to compare ») ; si les chiffres concordent, le calcul est reproduit. En g CO₂-éq./kWh, "
+              "moyenne du mois, sauf indication contraire.",
+        "en": "The app computed these values for the month {month}. Both scripts print the same table at the end (“Values to "
+              "compare”); if the numbers agree, the calculation has been reproduced. In g CO₂-eq/kWh, mean over the month, "
+              "unless stated otherwise."},
+    "repro_col_script": {"de": "Skript", "fr": "Script", "en": "Script"},
+    "repro_col_quantity": {"de": "Grösse", "fr": "Grandeur", "en": "Quantity"},
+    "repro_col_value": {"de": "Wert in der App", "fr": "Valeur dans l'application", "en": "Value in the app"},
+    "repro_rows": {
+        "de": "Verbrauchsmix heute, Lebenszyklus|Verbrauchsmix heute, direkt|Marginale Sicht (Merit-Order), Lebenszyklus|"
+              "Marginale Sicht (Merit-Order), direkt|Zusätzliche Wasserkraft im Winter (TWh)|Reservekraftwerke im Winter (TWh)|"
+              "Verbrauchsmix mit Szenario, Erdgas, Lebenszyklus|Verbrauchsmix mit Szenario, Erdgas, direkt|"
+              "Verbrauchsmix mit Szenario, HVO, Lebenszyklus|Verbrauchsmix mit Szenario, HVO, direkt",
+        "fr": "Mix de consommation aujourd'hui, cycle de vie|Mix de consommation aujourd'hui, direct|Vue marginale (ordre de "
+              "mérite), cycle de vie|Vue marginale (ordre de mérite), direct|Hydraulique supplémentaire en hiver (TWh)|"
+              "Centrales de réserve en hiver (TWh)|Mix avec scénario, gaz naturel, cycle de vie|Mix avec scénario, gaz "
+              "naturel, direct|Mix avec scénario, HVO, cycle de vie|Mix avec scénario, HVO, direct",
+        "en": "Swiss consumption mix today, life cycle|Swiss consumption mix today, direct|Marginal view (merit order), "
+              "life cycle|Marginal view (merit order), direct|Extra hydro in the winter (TWh)|Reserve output in the winter "
+              "(TWh)|Consumption mix with scenario, natural gas, life cycle|Consumption mix with scenario, natural gas, "
+              "direct|Consumption mix with scenario, HVO, life cycle|Consumption mix with scenario, HVO, direct"},
+    "repro2_h": {"de": "Schritte des Szenario-Skripts", "fr": "Étapes du script de scénario", "en": "Steps of the scenario script"},
+    "repro2_steps": {
+        "de": "Verteilung über den Winter: in welchen Viertelstunden Wasserkraft und Reservekraftwerke laufen|Leistung je Viertelstunde;"
+              "Netzänderung: weniger Importe, Nachbarn produzieren weniger (teuerste zuerst)|Änderungen je Grenze;"
+              "Pool-Regel mit dem geänderten Netz|jede Viertelstunde;"
+              "Emissionen der Reservekraftwerke für Erdgas und HVO|–;"
+              "Monatswerte und Werte zum Vergleich|Monat",
+        "fr": "Répartition sur l'hiver : quarts d'heure où fonctionnent l'hydraulique et les centrales de réserve|puissance par quart d'heure;"
+              "Modification du réseau : moins d'importations, les voisins produisent moins (les plus chères d'abord)|variations par frontière;"
+              "Règle du pool avec le réseau modifié|chaque quart d'heure;"
+              "Émissions des centrales de réserve pour le gaz naturel et le HVO|–;"
+              "Valeurs mensuelles et valeurs à comparer|mois",
+        "en": "Dispatch over the winter: in which quarter-hours the hydro and the reserve plants run|output per quarter-hour;"
+              "Network change: fewer imports, neighbours produce less (most expensive first)|changes per border;"
+              "Pool rule with the changed network|every quarter-hour;"
+              "Emissions of the reserve plants for natural gas and HVO|–;"
+              "Monthly values and values to compare|month"},
+    "repro_how": {
+        "de": "1. Zip entpacken.\n2. `reproduction.R` in RStudio (oder R ≥ 4.1) öffnen.\n"
+              "3. Arbeitsverzeichnis auf den entpackten Ordner setzen.\n"
+              "4. Abschnittweise ausführen (Ctrl+Enter) oder alles auf einmal: `source(\"reproduction.R\", echo = TRUE)`.\n"
+              "5. Für das Szenario: `source(\"reproduction_scenario.R\", echo = TRUE)` (führt `reproduction.R` zuerst aus).\n"
+              "6. Die Tabelle «Values to compare» am Schluss mit der Tabelle «Werte zum Vergleich» hier vergleichen.",
+        "fr": "1. Décompresser le zip.\n2. Ouvrir `reproduction.R` dans RStudio (ou R ≥ 4.1).\n"
+              "3. Définir le répertoire de travail sur le dossier décompressé.\n"
+              "4. Exécuter section par section (Ctrl+Entrée) ou tout d'un coup : `source(\"reproduction.R\", echo = TRUE)`.\n"
+              "5. Pour le scénario : `source(\"reproduction_scenario.R\", echo = TRUE)` (exécute d'abord `reproduction.R`).\n"
+              "6. Comparer le tableau « Values to compare » de la fin avec le tableau « Valeurs à comparer » ici.",
+        "en": "1. Unzip the package.\n2. Open `reproduction.R` in RStudio (or R ≥ 4.1).\n"
+              "3. Set the working directory to the unzipped folder.\n"
+              "4. Run it section by section (Ctrl+Enter) or all at once: `source(\"reproduction.R\", echo = TRUE)`.\n"
+              "5. For the scenario: `source(\"reproduction_scenario.R\", echo = TRUE)` (runs `reproduction.R` first).\n"
+              "6. Compare the table “Values to compare” at the end with the table “Values to compare” here."},
+})

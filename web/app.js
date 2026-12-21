@@ -99,9 +99,7 @@ function chart(data, layout, height = 380, extra = {}) {
   const fig = el("figure", { class: "fig" }, d);
   const dl = el("span", { class: "dl" }, t("dl_label") + ": ",
     ...["png", "svg", "pdf"].flatMap((f, i) => [i ? " · " : "", el("button", { class: "link", onclick: e => exportChart(d, f, e.target) }, f.toUpperCase())]));
-  const cap_ = el("figcaption", {}, el("span", { class: "src" }), dl);
-  cap_.firstChild.innerHTML = sourceLine(true);
-  fig.append(cap_);
+  fig.append(el("figcaption", {}, dl));        // the source line goes into the downloaded files only
   return fig;
 }
 
@@ -670,83 +668,169 @@ function wintersText(rs) {
 async function renderScenario() {
   const mAll = await monthly(), mw = selected(mAll, "winter");
   const root = el("div", {}, cap(t("winter_only_note")), topStrip(ratios(sum(mw)), periodLabel("winter")), md(t("sc_short")));
-  const g = META.grid, sc = state.sc;
+  const g = META.grid, sc = state.sc, RS = META.reserve || null;
+  sc.res ||= "off"; sc.rtwh ||= 0.5; sc.fuel ||= "gas";
   const ctrl = el("div");
+  const twhs = RS ? [0, ...g.twh] : g.twh;
   ctrl.append(el("div", { class: "inline-controls" }, el("div", {}, el("label", {}, t("sc_twh")),
-    (() => { const s = el("select", {}, g.twh.map(v => el("option", { value: v, ...(v === sc.twh ? { selected: "" } : {}) }, num(v, 1))));
+    (() => { const s = el("select", {}, twhs.map(v => el("option", { value: v, ...(v === sc.twh ? { selected: "" } : {}) }, v === 0 ? t("sc_twh0") : num(v, 1))));
              s.addEventListener("change", () => { sc.twh = +s.value; render(); }); return s; })())));
   const mwFlat = num(sc.twh * 1e6 / (182 * 24));
-  const toggle = (labelKey, whatKey, opts, fmt, key) => {
-    const left = el("div", {}, el("div", { class: "lbl" }, t(labelKey)), opts.map(o => el("label", { class: "opt" },
-      el("input", { type: "radio", name: key, value: o, ...(sc[key] === o ? { checked: "" } : {}), onchange: () => { sc[key] = o; render(); } }), " ", fmt(o))));
+  const radios = (key, opts, fmt) => opts.map(o => el("label", { class: "opt" },
+    el("input", { type: "radio", name: key, value: o, ...(sc[key] === o ? { checked: "" } : {}), onchange: () => { sc[key] = o; render(); } }), " ", fmt(o)));
+  const toggle = (labelKey, whatKey, opts, fmt, key, extraLeft = [], whatVars = {}) => {
     const extra = sc[key] === "flat" ? { twh: num(sc.twh, 1), mw: mwFlat } : {};
-    return el("div", { class: "toggle" }, left, el("div", {}, md(t(whatKey)), cap(t("sc_opt_" + sc[key], extra))));
+    const optText = t("sc_opt_" + sc[key], extra);
+    return el("div", { class: "toggle" }, el("div", {}, el("div", { class: "lbl" }, t(labelKey)), radios(key, opts, fmt), ...extraLeft),
+              el("div", {}, md(t(whatKey, whatVars)), optText !== "sc_opt_" + sc[key] ? cap(optText) : null));
   };
   ctrl.append(toggle("sc_disp", "sc_disp_what", g.disp, o => t("sc_" + o), "disp"),
               toggle("sc_replace", "sc_rep_what", g.rep, o => t(o === "imports" ? "sc_rep_imports" : "sc_rep_domestic"), "rep"),
-              toggle("sc_redispatch", "sc_red_what", g.red, o => t("sc_red_" + o), "red"),
-              cap(t("sc_cap_info", { mw: num(META.wasta_mw) })));
-  const opt = el("details", {}, el("summary", {}, t("sc_options_h")), md(t("sc_options_text")));
-  root.append(ctrl, opt);
-  const v = META.scenarios.find(q => q.twh === sc.twh && q.disp === sc.disp && q.rep === sc.rep && q.red === sc.red);
-  if (!v) { root.append(el("p", { class: "note" }, t("sc_not_computed"))); return root; }
-  const S = await getJSON(`scenarios/${v.key}.json`);
-  const mon = rows(S.monthly).filter(r => state.years.has(r.year) && isWinter(r.month));
-  const z = sum(mon);
-  const k = el("div", { class: "kpis" });
-  for (const s of SETS) { const b = z["b_em_cons__" + s] / z.b_D, n = z["s_em_cons__" + s] / z.s_D;
-    k.append(kpi(t("sc_kpi", { set: setLabel(s) }), `${num(n)} ${GU()}`, t("sc_kpi_delta", { d: (n - b >= 0 ? "+" : "") + num(n - b, 1), b: num(b) }), n < b)); }
-  root.append(k, h3(t("sc_balance_winter")));
-  const wk = {}; for (const r of mon) { const kk = winterLabel(winterKey(r.year, r.month)); (wk[kk] = wk[kk] || []).push(r); }
-  root.append(table([t("sc_season"), t("sc_added"), t("sc_imp_avoided"), t("sc_exp_added"), t("sc_dom_displaced"), t("sc_gen_abroad")],
-    Object.keys(wk).sort().map(kk => { const q = sum(wk[kk]); return [kk, num(q.H / 4e6, 2), num(-q.dI / 4e6, 2), num(q.dE / 4e6, 2), num(q.dom / 4e6, 2), num(q.dG / 4e6, 2)]; })));
-  // --- Europe
-  const zr = rows(S.zones).filter(r => state.years.has(r.year) && isWinter(r.month));
-  if (zr.length) {
-    root.append(h3(t("sc_europe")), md(t("sc_eu_explain")), el("p", {}, el("strong", {}, t("sc_eu_period", { w: wintersText(mon) }))));
-    const zs = {}; for (const r of zr) (zs[r.zone] = zs[r.zone] || []).push(r);
-    const eu = Object.entries(zs).map(([zone, rs]) => { const q = sum(rs), o = { zone, cons: q.b_cons_mwh / 1e6 };
-      for (const s of SETS) { o["ib_" + s] = q.b_cons_mwh > 0 ? q[`b_em_cons_${s}_t`] / q.b_cons_mwh * 1000 : null;
-        o["is_" + s] = q.s_cons_mwh > 0 ? q[`s_em_cons_${s}_t`] / q.s_cons_mwh * 1000 : null;
-        o["dc_" + s] = (q[`s_em_cons_${s}_t`] - q[`b_em_cons_${s}_t`]) / 1000; o["dg_" + s] = (q[`s_em_gen_${s}_t`] - q[`b_em_gen_${s}_t`]) / 1000; }
-      return o; }).filter(o => o.ib_lifecycle !== null);
-    const kk2 = el("div", { class: "kpis" });
-    for (const s of SETS) {
-      const dg = eu.reduce((p, o) => p + o["dg_" + s], 0), dc = eu.reduce((p, o) => p + o["dc_" + s], 0);
-      const ch = (eu.find(o => o.zone === "CH") || {})["dc_" + s], rest = eu.filter(o => o.zone !== "CH").reduce((p, o) => p + o["dc_" + s], 0);
-      kk2.append(kpi(`${t("sc_eu_total")} · ${short(s)}`, `${num(dg)} ${KT()}`, t("sc_eu_check", { c: num(dc) })),
-                 kpi(`${t("sc_ch_attr")} · ${short(s)}`, `${num(ch)} ${KT()}`, `${t("sc_rest_attr")}: ${num(rest)} ${KT()}`));
-    }
-    root.append(kk2);
-    const top = [...eu].sort((p, q) => Math.abs(q.dc_lifecycle) - Math.abs(p.dc_lifecycle)).slice(0, 15);
-    const gr = el("div", { class: "grid2" });
-    for (const s of SETS) gr.append(chart([
-      { type: "bar", orientation: "h", y: top.map(o => country(o.zone)), x: top.map(o => o["dc_" + s]), name: t("sc_d_attr"), marker: { color: PALETTE[0] }, hovertemplate: "%{x:,.1f} " + KT() },
-      { type: "bar", orientation: "h", y: top.map(o => country(o.zone)), x: top.map(o => o["dg_" + s]), name: t("sc_d_gen"), marker: { color: PALETTE[1] }, hovertemplate: "%{x:,.1f} " + KT() }],
-      { barmode: "group", bargap: 0.25, hovermode: "y unified", title: { text: setLabel(s), x: 0, font: { size: 14 } }, margin: { l: 110, r: 10, t: 40, b: 50 },
-        yaxis: { autorange: "reversed" }, xaxis: { title: { text: KT() }, gridcolor: "#ececec" } }, 520));
-    root.append(gr);
-    const rowsEU = [...eu].sort((p, q) => Math.abs(q.dc_lifecycle) - Math.abs(p.dc_lifecycle));
-    root.append(table([t("col_country").split(" (")[0], t("col_cons_twh"), ...SETS.flatMap(s => [`${t("sc_int_today")} · ${short(s)}`, `${t("sc_int_scen")} · ${short(s)}`,
-      `${t("sc_d_int")} · ${short(s)}`, `${t("sc_d_attr")} · ${short(s)}`, `${t("sc_d_gen")} · ${short(s)}`])],
-      rowsEU.map(o => [country(o.zone), num(o.cons, 1), ...SETS.flatMap(s => [num(o["ib_" + s], 1), num(o["is_" + s], 1), num(o["is_" + s] - o["ib_" + s], 1),
-        num(o["dc_" + s], 1), num(o["dg_" + s], 1)])]), { scroll: true }), cap(t("sc_europe_caption")));
+              toggle("sc_redispatch", "sc_red_what", g.red, o => t("sc_red_" + o), "red"));
+  if (RS) {
+    const amount = sc.res === "fixed" ? [el("div", { class: "inline-controls" }, el("div", {}, el("label", {}, t("sc_res_amount")),
+      (() => { const s = el("select", {}, RS.fixed.map(v => el("option", { value: v, ...(v === sc.rtwh ? { selected: "" } : {}) }, num(v, 2) + " TWh")));
+               s.addEventListener("change", () => { sc.rtwh = +s.value; render(); }); return s; })()))] : [];
+    const never = sc.res === "clearing" && !RS.clearing_hits ? [el("p", { class: "note" }, t("sc_res_never"))] : [];
+    ctrl.append(toggle("sc_res", "sc_res_what", ["off", "clearing", "fixed"], o => t("sc_res_" + o), "res", [...amount, ...never]));
+    if (sc.res !== "off") ctrl.append(toggle("sc_fuel", "sc_fuel_what", ["gas", "hvo"], o => t("sc_fuel_" + o), "fuel", [],
+      { gd: num(RS.ef.gas.direct), gl: num(RS.ef.gas.lifecycle), hd: num(RS.ef.hvo.direct), hl: num(RS.ef.hvo.lifecycle) }));
   }
-  // --- monthly charts (winter months only; gaps in summer)
+  ctrl.append(cap(t("sc_cap_info", { mw: num(META.wasta_mw) })));
+  root.append(ctrl, el("details", {}, el("summary", {}, t("sc_options_h")), md(t("sc_options_text"))));
+
+  // ---- which precomputed variants: hydro alone (H) and hydro + reserve plants (C)
+  const resOn = RS && sc.res !== "off";
+  if (sc.twh === 0 && !resOn) { root.append(el("p", { class: "note" }, t("sc_none"))); return root; }
+  const find = (twh, disp, res, rtwh) => META.scenarios.find(q => q.twh === twh && q.disp === disp && q.rep === sc.rep && q.red === sc.red
+    && (q.res || "off") === res && (res !== "fixed" || q.rtwh === rtwh));
+  const vH = sc.twh > 0 ? find(sc.twh, sc.disp, "off") : null;
+  if (sc.twh > 0 && !vH) { root.append(el("p", { class: "note" }, t("sc_not_computed"))); return root; }
+  let vC = null, noEffect = false;
+  if (resOn) {
+    if (!RS.hydro.includes(sc.twh)) { root.append(el("p", { class: "note" }, t("sc_res_only012"))); return root; }
+    if (sc.res === "clearing" && !RS.clearing_hits) noEffect = true;
+    else { vC = find(sc.twh, sc.twh === 0 ? "flat" : sc.disp, sc.res, sc.res === "fixed" ? sc.rtwh : 0);
+           if (!vC) { root.append(el("p", { class: "note" }, t("sc_not_computed"))); return root; } }
+  }
+  if (!vH && !vC) { root.append(el("p", { class: "note" }, t("sc_res_never"))); return root; }
+  const [SH, SC] = await Promise.all([vH ? getJSON(`scenarios/${vH.key}.json`) : null, vC ? getJSON(`scenarios/${vC.key}.json`) : null]);
+  const sel = r => state.years.has(r.year) && isWinter(r.month);
+  const monH = SH ? rows(SH.monthly).filter(sel) : null, monC = SC ? rows(SC.monthly).filter(sel) : null;
+  const ref = monC || monH, nW = Math.max(ref.length / 6, 1e-9);
+  const dEF = s => resOn ? RS.ef[sc.fuel][s] - RS.ef.slot[s] : 0;
+  const whatRes = sc.res === "fixed" ? `${num(sc.rtwh, 2)} TWh` : t("sc_res_clearing"), fuel = t("sc_fuel_" + sc.fuel).replace(/ \(.*\)$/, "");
+  const sg = (v, d = 1) => (v >= 0 ? "+" : "−") + num(Math.abs(v), d);
+  // intensity (g/kWh) and emissions (kt) of Swiss consumption over a set of months: today, hydro alone, both
+  const chInt = (rs, pre, s, corr) => rs.reduce((p, r) => p + r[`${pre}em_cons__${s}`] + (corr ? dEF(s) * (r.Rc || 0) : 0), 0) / rs.reduce((p, r) => p + r[pre + "D"], 0);
+  const chKt = (rs, pre, s, corr) => rs.reduce((p, r) => p + r[`${pre}em_cons__${s}`] + (corr ? dEF(s) * (r.Rc || 0) : 0), 0) / 4 / 1e6;
+  const three = (rsH, rsC, fn, s) => { const today = fn(rsC || rsH, "b_", s, false), hy = rsH ? fn(rsH, "s_", s, false) : today;
+    return { today, hy, both: rsC ? fn(rsC, "s_", s, true) : hy }; };
+  // emissions in Europe by zone (kt per winter), attributed via consumption or from generation; reserve added per fuel
+  const zoneSel = Z => Z ? rows(Z.zones).filter(sel) : [];
+  const zH = zoneSel(SH), zC = zoneSel(SC);
+  const resByZone = s => { const o = {}; if (!monC) return o;
+    o.CH = dEF(s) * monC.reduce((p, r) => p + (r.Rc || 0), 0) / 4 / 1e6;
+    for (const nb of META.neighbours) o[nb] = dEF(s) * monC.reduce((p, r) => p + (r["Rx__" + nb] || 0), 0) / 4 / 1e6;
+    return o; };
+  const zoneDelta = (zr, kind, s) => { const o = {}; for (const r of zr) o[r.zone] = (o[r.zone] || 0) + (r[`s_em_${kind}_${s}_t`] - r[`b_em_${kind}_${s}_t`]) / 1000; return o; };
+  const genRes = s => monC ? dEF(s) * monC.reduce((p, r) => p + (r.R || 0), 0) / 4 / 1e6 : 0;
+
+  // ---- key figures: value with hydro alone, then the two comparisons with today
+  const kp = (label, big, unit, lines) => el("div", { class: "kpi" }, el("div", { class: "lab" }, label),
+    el("div", { class: "val" }, big, el("span", { class: "unit" }, " " + unit)),
+    ...lines.filter(Boolean).map(([c, txt]) => el("div", { class: "sub2" }, el("span", { class: "sw " + c }), txt)));
+  for (const s of SETS) {
+    const I = three(monH, monC, chInt, s), K = three(monH, monC, chKt, s);
+    const eH = Object.values(zoneDelta(zH, "gen", s)).reduce((p, q) => p + q, 0) / nW;
+    const eC = monC ? (Object.values(zoneDelta(zC, "gen", s)).reduce((p, q) => p + q, 0) + genRes(s)) / nW : eH;
+    const lH = sc.twh > 0, lC = resOn;
+    root.append(el("div", { class: "kpis" },
+      kp(t("sc_k_int", { set: setLabel(s) }), num(I.hy), GU(), [
+        lH && ["hydro", `${sg(I.hy - I.today)} ${GU()} ` + t("sc_l_hydro", { d: "", b: num(I.today), twh: num(sc.twh, 1) }).trim()],
+        lC && ["res", `${sg(I.both - I.today)} ${GU()} ` + t("sc_l_res", { d: "", b: num(I.today), twh: num(sc.twh, 1), mw: num(RS.mw), what: whatRes, fuel, v: num(I.both) }).trim()]]),
+      kp(t("sc_k_em", { set: setLabel(s) }), num(K.hy / nW), KT(), [
+        lH && ["hydro", `${sg((K.hy - K.today) / nW, 0)} ${KT()} ` + t("sc_l_hydro", { d: "", b: num(K.today / nW), twh: num(sc.twh, 1) }).trim()],
+        lC && ["res", `${sg((K.both - K.today) / nW, 0)} ${KT()} ` + t("sc_l_res", { d: "", b: num(K.today / nW), twh: num(sc.twh, 1), mw: num(RS.mw), what: whatRes, fuel, v: num(K.both / nW) }).trim()]]),
+      kp(t("sc_k_eu", { set: setLabel(s) }), sg(lH ? eH : eC, 0), KT(), [
+        lH && ["hydro", t("sc_l_eu_hydro", { d: `${sg(eH, 0)} ${KT()}`, twh: num(sc.twh, 1) })],
+        lC && ["res", t("sc_l_eu_res", { d: `${sg(eC, 0)} ${KT()}`, twh: num(sc.twh, 1), inc: `${sg(eC - eH, 0)} ${KT()}` })]])));
+  }
+  if (noEffect) root.append(el("p", { class: "note" }, t("sc_res_never")));
+
+  // ---- double bars: hydro alone from zero, then the reserve plants from the tip of the first bar
+  const legendH = t("sc_bar_hydro", { twh: num(sc.twh, 1) }), legendR = t("sc_bar_res", { what: whatRes, fuel });
+  const dbl = (names, a, inc, unit, title, dec) => {
+    const tr = [];
+    const hov = `%{x:,.${dec}f} ${unit}`;
+    if (sc.twh > 0) tr.push({ type: "bar", orientation: "h", y: names, x: a, name: legendH, marker: { color: TEAL }, offsetgroup: "h", hovertemplate: hov });
+    if (resOn && monC) {
+      tr.push({ type: "bar", orientation: "h", y: names, x: inc, base: a, name: legendR, offsetgroup: "r",
+                marker: { color: "rgba(224,138,46,0.25)", line: { color: "#E08A2E", width: 1 }, pattern: { shape: "/", fgcolor: "#E08A2E", size: 6, solidity: 0.35 } },
+                customdata: a.map((v, i) => v + inc[i]), hovertemplate: `%{x:+,.${dec}f} → %{customdata:,.${dec}f} ${unit}` });
+      tr.push({ type: "scatter", mode: "markers", y: names, x: a.map((v, i) => v + inc[i]), name: t("sc_bar_both"),
+                marker: { symbol: "line-ns", size: 24, line: { width: 2.5, color: NAVY } }, hovertemplate: hov });
+    }
+    return chart(tr, { barmode: "group", bargap: 0.3, hovermode: "y unified", title: { text: `${title} · ${unit}`, x: 0, font: { size: 14 } },
+      margin: { l: 120, r: 20, t: 40, b: 40 }, yaxis: { autorange: "reversed" },
+      xaxis: { gridcolor: "#e4eeec", zeroline: true, zerolinecolor: NAVY, zerolinewidth: 1.5 },
+      legend: { orientation: "h", y: -0.08, yanchor: "top" } }, Math.max(300, 110 + names.length * 34));
+  };
+  // Europe by country (consumption-attributed), per winter
+  if (zH.length || zC.length) {
+    root.append(h3(t("sc_eu_country_h")), md(t("sc_eu_country_text")));
+    const gr = el("div", { class: "grid2" });
+    for (const s of SETS) {
+      const aH = zoneDelta(zH, "cons", s), aC = zoneDelta(zC, "cons", s), rz = resByZone(s);
+      const zones = [...new Set([...Object.keys(aH), ...Object.keys(aC)])];
+      const vals = zones.map(z => { const a = (aH[z] || 0) / nW, c = monC ? ((aC[z] || 0) + (rz[z] || 0)) / nW : a; return { z, a, inc: c - a }; });
+      const top = vals.sort((p, q) => Math.max(Math.abs(q.a), Math.abs(q.a + q.inc)) - Math.max(Math.abs(p.a), Math.abs(p.a + p.inc))).slice(0, 10);
+      const ta = vals.reduce((p, o) => p + o.a, 0), ti = vals.reduce((p, o) => p + o.inc, 0);
+      gr.append(dbl([...top.map(o => country(o.z)), t("sc_eu_all")], [...top.map(o => o.a), ta], [...top.map(o => o.inc), ti], KT(), setLabel(s), 0));
+    }
+    root.append(gr);
+  }
+  // Swiss intensity per winter
+  root.append(h3(t("sc_winter_h")), md(t("sc_winter_text")));
+  const byW = rs => { const o = {}; for (const r of rs || []) (o[winterLabel(winterKey(r.year, r.month))] ||= []).push(r); return o; };
+  const wH = byW(monH), wC = byW(monC), wk = Object.keys(monC ? wC : wH).sort();
+  const gw = el("div", { class: "grid2" });
+  for (const s of SETS) {
+    const a = [], inc = [];
+    for (const k of [...wk, null]) {
+      const I = k === null ? three(monH, monC, chInt, s) : three(wH[k], wC[k], chInt, s);
+      a.push(I.hy - I.today); inc.push(I.both - I.hy);
+    }
+    gw.append(dbl([...wk, t("sc_mean")], a, inc, GU(), setLabel(s), 1));
+  }
+  root.append(gw);
+
+  // ---- energy balance per winter
+  const balance = monC || monH;
+  root.append(h3(t("sc_balance_winter")));
+  const bw = byW(balance);
+  root.append(table([t("sc_season"), t("sc_added"), ...(resOn && monC ? [t("sc_res_twh")] : []), t("sc_imp_avoided"), t("sc_exp_added"), t("sc_dom_displaced"), t("sc_gen_abroad")],
+    Object.keys(bw).sort().map(kk => { const q = sum(bw[kk]);
+      return [kk, num(q.H / 4e6, 2), ...(resOn && monC ? [num((q.R || 0) / 4e6, 2)] : []), num(-q.dI / 4e6, 2), num(q.dE / 4e6, 2), num(q.dom / 4e6, 2), num(q.dG / 4e6, 2)]; })));
+
+  // ---- monthly charts (winter months only; gaps in summer)
+  const S = SC || SH;
   const all = rows(S.monthly).filter(r => state.years.has(r.year)).sort((p, q) => p.year - q.year || p.month - q.month);
   if (all.length) {
     const first = all[0], lastR = all[all.length - 1], x = [], rr = [];
     for (let y = first.year, mo = first.month; y < lastR.year || (y === lastR.year && mo <= lastR.month); mo === 12 ? (y++, mo = 1) : mo++) {
       x.push(`${y}-${String(mo).padStart(2, "0")}-01`); rr.push(all.find(r => r.year === y && r.month === mo && isWinter(mo)) || null); }
-    const line = (pre, s, name, color) => ({ x, y: rr.map(r => r && r[pre + "D"] > 0 ? r[`${pre}em_cons__${s}`] / r[pre + "D"] : null), name: `${name} · ${short(s)}`,
-      type: "scatter", mode: "lines", line: { color, width: 2, dash: LINE[s] }, hovertemplate: "%{y:.0f} " + GU() });
+    const line = (pre, s, name, color) => ({ x, y: rr.map(r => r && r[pre + "D"] > 0 ? (r[`${pre}em_cons__${s}`] + (pre === "s_" && SC ? dEF(s) * (r.Rc || 0) : 0)) / r[pre + "D"] : null),
+      name: `${name} · ${short(s)}`, type: "scatter", mode: "lines", line: { color, width: 2, dash: LINE[s] }, hovertemplate: "%{y:.0f} " + GU() });
     root.append(h3(t("sc_monthly")), chart(SETS.flatMap(s => [line("b_", s, t("sc_today"), PALETTE[0]), line("s_", s, t("sc_scen"), PALETTE[2])]),
-      { yaxis: { title: { text: GU() }, gridcolor: "#ececec" } }), cap(t("both_sets_note")));
-    root.append(h3(t("sc_energy_chart")), chart([
-      { type: "bar", x, y: rr.map(r => r ? r.H / 4e6 : null), name: t("sc_added_short"), marker: { color: PALETTE[2] }, hovertemplate: "%{y:.2f} TWh" },
+      { yaxis: { title: { text: GU() }, gridcolor: "#e4eeec" } }), cap(t("both_sets_note")));
+    const bars = [{ type: "bar", x, y: rr.map(r => r ? r.H / 4e6 : null), name: t("sc_added_short"), marker: { color: TEAL }, hovertemplate: "%{y:.2f} TWh" }];
+    if (SC) bars.push({ type: "bar", x, y: rr.map(r => r ? (r.R || 0) / 4e6 : null), name: t("sc_res_twh"), hovertemplate: "%{y:.2f} TWh",
+      marker: { color: "rgba(224,138,46,0.25)", line: { color: "#E08A2E", width: 1 }, pattern: { shape: "/", fgcolor: "#E08A2E", size: 6, solidity: 0.35 } } });
+    root.append(h3(t("sc_energy_chart")), chart([...bars,
       { type: "scatter", mode: "lines", x, y: rr.map(r => r ? r.b_I / 4e6 : null), name: t("sc_imp_today"), line: { color: PALETTE[1], width: 2 }, hovertemplate: "%{y:.2f} TWh" },
       { type: "scatter", mode: "lines", x, y: rr.map(r => r ? r.s_I / 4e6 : null), name: t("sc_imp_scen"), line: { color: PALETTE[1], width: 2, dash: "dash" }, hovertemplate: "%{y:.2f} TWh" }],
-      { yaxis: { title: { text: "TWh" }, gridcolor: "#ececec" } }), cap(t("sc_caveat")));
+      { barmode: "stack", yaxis: { title: { text: "TWh" }, gridcolor: "#e4eeec" } }), cap(t("sc_caveat")));
   }
   return root;
 }
@@ -782,7 +866,7 @@ async function renderMethod() {
   const parts = t("method_text").trim().split("\n### ").map(p => p.includes("\n") ? p.slice(p.indexOf("\n") + 1) : p);
   const root = el("div", {}, h2(t("src_h_ef")), md(parts[1] || ""), md(parts[2] || ""), h2(t("src_h_method")), md(parts[0] || ""),
                   md(t("method_math")), h2(t("src_h_marg")), md(t("marginal_intro")), h2(t("src_h_sc")), md(t("sc_intro")),
-                  md(t("sc_options_text")), h2(t("src_h_assumptions")), md(t("limitations_text")), md("- " + t("sc_caveat")),
+                  md(t("sc_options_text")), md(t("sc_res_method")), h2(t("src_h_assumptions")), md(t("limitations_text")), md("- " + t("sc_caveat")),
                   linkTo("refs", "tab_refs"));
   root.append(linkTo("repro", "repl_h"));
   const Q = await getJSON("quality.json"), q = rows(Q.years).filter(r => state.years.has(r.year));
@@ -813,7 +897,20 @@ async function renderRepro() {
     el("p", {}, el("a", { class: "btn primary", href: META.replication.file, download: "" }, t("repl_link"))));
   else left.append(el("p", { class: "note" }, t("loading")));
   const [c1, c2, c3] = t("repro_cols").split("|");
-  left.append(table([c1, c2, c3], t("repro_steps").split(";").map((r, i) => [String(i + 1), ...r.split("|")]), { txtCols: [1, 2] }));
+  const V = META.replication && META.replication.values;
+  if (V) {                                       // the numbers both scripts print at the end
+    const lab = t("repro_rows").split("|"), S2 = V.scenario || null;
+    const val = [V.base.cons.lifecycle, V.base.cons.direct, V.base.marg.lifecycle, V.base.marg.direct,
+                 S2 && S2.hydro_twh_winter, S2 && S2.reserve_twh_winter, S2 && S2.cons_gas.lifecycle, S2 && S2.cons_gas.direct,
+                 S2 && S2.cons_hvo.lifecycle, S2 && S2.cons_hvo.direct];
+    left.append(h3(t("repro_values_h")), md(t("repro_values_text", { month: V.month })),
+      table([t("repro_col_script"), t("repro_col_quantity"), t("repro_col_value")],
+        lab.map((l, i) => [i < 4 ? "1" : "2", l, val[i] === null || val[i] === undefined ? "–" : num(val[i], 2)])
+           .filter((r, i) => i < 4 || S2), { txtCols: [1] }));
+  }
+  left.append(h3("reproduction.R"), table([c1, c2, c3], t("repro_steps").split(";").map((r, i) => [String(i + 1), ...r.split("|")]), { txtCols: [1, 2] }));
+  if (V && V.scenario) left.append(h3("reproduction_scenario.R"),
+    table([c1, c2, c3], t("repro2_steps").split(";").map((r, i) => ["S" + (i + 1), ...r.split("|")]), { txtCols: [1, 2] }));
   root.append(el("div", { class: "grid-repro" }, left, el("div", { class: "box" }, el("div", { class: "h" }, t("repro_how_h")), md(t("repro_how")))));
   return root;
 }

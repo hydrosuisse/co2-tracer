@@ -358,15 +358,17 @@ def main(argv: list[str] | None = None) -> None:
     if a.command == "status":
         print_status(Path(a.data), years)
         return
-    if a.command == "grid":                      # JSON list of variant indices, for the GitHub workflow matrix
+    if a.command == "grid":                      # JSON list of variant ranges, for the GitHub workflow matrix
         import json
 
         from .scenario import web_grid
-        print(json.dumps(list(range(len(web_grid())))))
+        n = len(web_grid(Path(a.data)))
+        per = -(-n // 240)                       # GitHub allows at most 256 jobs per matrix
+        print(json.dumps([f"{i}-{min(i + per, n) - 1}" for i in range(0, n, per)]))
         return
     if a.command == "scenario":
         from .scenario import run, web_grid
-        grid = web_grid()
+        grid = web_grid(Path(a.data))
         if a.variant == "all":
             idx = list(range(len(grid)))
         elif "-" in a.variant:

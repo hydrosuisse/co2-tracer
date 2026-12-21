@@ -149,3 +149,10 @@ figure.fig figcaption { display: flex; flex-wrap: wrap; justify-content: space-b
   color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; }
 figure.fig .dl { white-space: nowrap; }
 figure.fig .dl .link { font-size: .78rem; }
+
+/* ---------- winter power: key figures with two comparison lines (swatches as in the double bars) */
+.kpi .sub2 { font-size: .82rem; line-height: 1.4; margin-top: 3px; color: var(--ink); }
+.kpi .sw { display: inline-block; width: 14px; height: 9px; margin-right: 6px; vertical-align: 0; }
+.kpi .sw.hydro { background: var(--teal); }
+.kpi .sw.res { background: repeating-linear-gradient(45deg, #E08A2E 0 2px, #F6D7B5 2px 4px); border: 1px solid #E08A2E; }
+figure.fig figcaption { justify-content: flex-end; }
