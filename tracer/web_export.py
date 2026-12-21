@@ -81,11 +81,13 @@ def _translations() -> dict:
 
 def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path | None = None,
            scenario_cutoff: tuple[int, int] | None = None, state: dict | None = None,
-           fresh_from: tuple[int, int] | None = None) -> Path:
+           fresh_from: tuple[int, int] | None = None, scenario_until: tuple[int, int] | None = None) -> Path:
     """previous: data folder of the last published export. With scenario_cutoff=(year, month), scenario months
     before the cutoff are taken from there and only later months from the variants computed now (daily update).
     fresh_from=(year, month): 15-minute files of earlier months are copied from previous (their data did not
-    change) instead of being written again."""
+    change) instead of being written again.
+    scenario_until=(year, month): the reverse of scenario_cutoff, for a full run over older years only: scenario
+    months before it from the variants computed now, later months from previous."""
     data_dir, out = Path(data_dir), Path(out)
     years = A.available_years(data_dir)
     if not years:
@@ -210,7 +212,9 @@ def export(data_dir: Path, out: Path, copy_static: bool = True, previous: Path |
             body = _scenario(sd, yrs, base_s, fac, zones_b[zones_b.year.isin(yrs)] if not zones_b.empty else zones_b)
         else:
             body = None
-        if has_prev and (body is None or len(yrs) < len(years)):
+        if has_prev and scenario_until is not None:
+            body = _merge_scenario(json.loads(prev_file.read_text()), body, scenario_until, new_first=True)
+        elif has_prev and (body is None or len(yrs) < len(years)):
             body = _merge_scenario(json.loads(prev_file.read_text()), body, scenario_cutoff or (0, 0))
         if body is None:
             continue
@@ -252,18 +256,20 @@ def _data_until(d: pd.DataFrame) -> str | None:
     return x.max().isoformat() if len(x) else None
 
 
-def _merge_scenario(prev: dict, new: dict | None, cutoff: tuple[int, int]) -> dict:
-    """Months before cutoff from the previous export, the rest from the new computation."""
+def _merge_scenario(prev: dict, new: dict | None, cutoff: tuple[int, int], new_first: bool = False) -> dict:
+    """Months before cutoff from the previous export, the rest from the new computation
+    (new_first=True: the other way round, for a full run over older years only)."""
     out = {}
+    c = cutoff[0] * 100 + cutoff[1]
     for part in ("monthly", "zones"):
         old = pd.DataFrame(prev.get(part, {}))
         cur = pd.DataFrame(new[part]) if new is not None and new.get(part) else pd.DataFrame()
-        if not old.empty:
+        if not old.empty and not cur.empty:
             key = old["year"] * 100 + old["month"]
-            old = old[key < cutoff[0] * 100 + cutoff[1]] if not cur.empty else old
+            old = old[key >= c] if new_first else old[key < c]
         if not cur.empty:
             key = cur["year"] * 100 + cur["month"]
-            cur = cur[key >= cutoff[0] * 100 + cutoff[1]]
+            cur = cur[key < c] if new_first else cur[key >= c]
         both = pd.concat([old, cur], ignore_index=True)
         out[part] = _records(both, 2) if not both.empty else {}
     return out

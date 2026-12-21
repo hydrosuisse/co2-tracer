@@ -345,7 +345,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--month", default=None, help="replication: month as YYYY-MM (default: latest full January)")
     ap.add_argument("--scenarios", action="store_true", help="update: also recompute the web scenario variants")
     ap.add_argument("--web", default=None, help="update: export the web page into this folder if data changed")
-    ap.add_argument("--previous", default=None, help="update: data folder of the last published web export")
+    ap.add_argument("--previous", default=None, help="update, web: data folder of the last published web export")
+    ap.add_argument("--scenario-until", default=None,
+                    help="web: YYYY-MM; scenario months from here on are kept from --previous (full run over older years)")
     ap.add_argument("--force", action="store_true", help="update: recompute even if nothing changed")
     ap.add_argument("--refresh-current", action="store_true",
                     help="fetch: download the current year again (new months since the last run)")
@@ -411,7 +413,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     if a.command == "web":
         from .web_export import export
-        print("wrote", export(Path(a.data), Path(a.out)))
+        until = tuple(int(x) for x in a.scenario_until.split("-")) if a.scenario_until else None
+        print("wrote", export(Path(a.data), Path(a.out), previous=Path(a.previous) if a.previous else None,
+                              scenario_until=until))
         return
     if a.command in ("fetch", "all"):
         from .fetch import TokenError

@@ -48,3 +48,14 @@ def test_scenario_export_when_only_later_year_recomputed(tmp_path):
     out = export(d, tmp_path / "site")
     body = json.loads((out / "data" / "scenarios" / f"{s.key()}.json").read_text())
     assert body["monthly"]
+
+
+def test_full_run_over_older_years_keeps_recent_scenario_months():
+    from tracer.web_export import _merge_scenario
+    rows = lambda ym, v: {"monthly": {"year": [y for y, m in ym], "month": [m for y, m in ym], "x": [v] * len(ym)},
+                          "zones": {}}
+    prev = rows([(2024, 12), (2025, 1), (2025, 10), (2025, 11)], "prev")      # published, incl. winter 2025/26
+    new = rows([(2024, 12), (2025, 1), (2025, 10)], "new")                   # full run 2016-2025 (2025/26 cut off)
+    out = _merge_scenario(prev, new, (2025, 10), new_first=True)["monthly"]
+    got = {(y, m): x for y, m, x in zip(out["year"], out["month"], out["x"])}
+    assert got == {(2024, 12): "new", (2025, 1): "new", (2025, 10): "prev", (2025, 11): "prev"}

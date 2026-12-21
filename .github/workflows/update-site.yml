@@ -23,7 +23,8 @@ on:
         options: [update, full]
         default: update
       years:
-        description: "full: years, e.g. 2016-2026 (empty = 2016 to this year)"
+        description: "full: years, e.g. 2016-2025 (empty = 2016 to this year). Ending before this year: newer
+          years and their scenario months are kept from the last published page"
         required: false
         default: ""
 
@@ -144,6 +145,9 @@ jobs:
       - if: always()
         uses: actions/cache/save@v4
         with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - name: Results of the other years (from the last runs)
+        uses: actions/cache/restore@v4
+        with: { path: data/results, key: "results-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "results-" }
       - run: python -m tracer.pipeline compute --years "${{ steps.years.outputs.years }}"
       - uses: actions/cache/save@v4
         with: { path: data/results, key: "results-${{ github.run_id }}-${{ github.run_attempt }}" }
@@ -198,7 +202,21 @@ jobs:
         with: { name: results, path: data/results }
       - uses: actions/download-artifact@v4
         with: { pattern: "scenario-*", path: data/scenarios, merge-multiple: true }
-      - run: python -m tracer.pipeline web --out site
+      - name: Last published page (for a run over older years only)
+        uses: actions/cache/restore@v4
+        with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "site-data-" }
+      - name: Export the page
+        run: |
+          Y="${{ needs.data.outputs.years }}"
+          LAST=$(echo "$Y" | tr ',-' '\n\n' | sort -n | tail -1)
+          if [ "$LAST" -lt "$(date -u +%Y)" ] && [ -f site/data/meta.json ]; then
+            # scenario months from October of the last year on stay as published (the daily run computes them)
+            mv site prev_site
+            python -m tracer.pipeline web --out site --previous prev_site/data --scenario-until "$LAST-10"
+          else
+            rm -rf site
+            python -m tracer.pipeline web --out site
+          fi
       - uses: actions/cache/save@v4
         with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}" }
       - uses: actions/configure-pages@v5
