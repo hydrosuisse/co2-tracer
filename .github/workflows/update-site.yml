@@ -55,11 +55,11 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
-        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", restore-keys: "entsoe-raw-" }
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-" }
       - uses: actions/cache/restore@v4
-        with: { path: data/results, key: "results-${{ github.run_id }}", restore-keys: "results-" }
+        with: { path: data/results, key: "results-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "results-" }
       - uses: actions/cache/restore@v4
-        with: { path: site/data, key: "site-data-${{ github.run_id }}", restore-keys: "site-data-" }
+        with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "site-data-" }
       - name: Check that a full build exists
         run: |
           if ! ls data/results/ch_*.parquet >/dev/null 2>&1 || [ ! -f site/data/meta.json ]; then
@@ -74,13 +74,13 @@ jobs:
       - name: Keep downloaded data
         if: always()
         uses: actions/cache/save@v4
-        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}" }
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}" }
       - if: steps.update.outputs.changed == 'true'
         uses: actions/cache/save@v4
-        with: { path: data/results, key: "results-${{ github.run_id }}" }
+        with: { path: data/results, key: "results-${{ github.run_id }}-${{ github.run_attempt }}" }
       - if: steps.update.outputs.changed == 'true'
         uses: actions/cache/save@v4
-        with: { path: site/data, key: "site-data-${{ github.run_id }}" }
+        with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}" }
       - if: steps.update.outputs.changed == 'true'
         uses: actions/configure-pages@v5
       - if: steps.update.outputs.changed == 'true'
@@ -110,7 +110,7 @@ jobs:
           if [ -z "$Y" ]; then Y="2016-$(date -u +%Y)"; fi
           echo "years=$Y" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
-        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", restore-keys: "entsoe-raw-" }
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-" }
       - name: Use uploaded data (release "data", file co2-data*.zip)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,10 +134,10 @@ jobs:
           python -m tracer.pipeline fetch --years "${{ steps.years.outputs.years }}" --refresh-current
       - if: always()
         uses: actions/cache/save@v4
-        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}" }
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}" }
       - run: python -m tracer.pipeline compute --years "${{ steps.years.outputs.years }}"
       - uses: actions/cache/save@v4
-        with: { path: data/results, key: "results-${{ github.run_id }}" }
+        with: { path: data/results, key: "results-${{ github.run_id }}-${{ github.run_attempt }}" }
       - uses: actions/upload-artifact@v4
         with: { name: results, path: data/results, retention-days: 3 }
       - id: grid
@@ -161,7 +161,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
-        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}", fail-on-cache-miss: true }
+        with: { path: data/raw, key: "entsoe-raw-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "entsoe-raw-${{ github.run_id }}-", fail-on-cache-miss: true }
       - uses: actions/download-artifact@v4
         with: { name: results, path: data/results }
       - run: python -m tracer.pipeline scenario --years "${{ needs.data.outputs.years }}" --variant ${{ matrix.variant }}
@@ -189,7 +189,7 @@ jobs:
         with: { pattern: "scenario-*", path: data/scenarios, merge-multiple: true }
       - run: python -m tracer.pipeline web --out site
       - uses: actions/cache/save@v4
-        with: { path: site/data, key: "site-data-${{ github.run_id }}" }
+        with: { path: site/data, key: "site-data-${{ github.run_id }}-${{ github.run_attempt }}" }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

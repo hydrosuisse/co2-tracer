@@ -5,8 +5,8 @@
     python -m tracer.pipeline update --scenarios --web site --previous prev_site/data
 
 What it does:
-1. Downloads the current year again (ENTSO-E publishes with about one hour delay and corrects recent values);
-   in January also the previous year, whose December is still being completed.
+1. Downloads what is new since the cached data, plus the last 7 days again (ENTSO-E publishes with about one
+   hour delay and corrects recent values); in January also the end of the previous year.
 2. Compares a fingerprint of every downloaded file (rows, last timestamp, sum of values) with the state before.
    Only years whose data changed are traced again.
 3. Optionally recomputes the scenario variants for the current winter and exports the web page, keeping the

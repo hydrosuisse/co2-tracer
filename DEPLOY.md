@@ -44,8 +44,9 @@ Pages serves everything compressed from its CDN.
 
 After the first full run, the workflow runs **every day at 04:23 UTC** (mode *update*):
 
-1. downloads the current year again from ENTSO-E (in January also the previous year, whose December is still
-   being completed); ENTSO-E publishes with about one hour of delay and corrects recent values;
+1. downloads from ENTSO-E only what is new since the cached data, plus the last 7 days again (ENTSO-E publishes
+   with about one hour of delay and corrects recent values); in January also the end of the previous year;
+   borders without published data (e.g. to Russia) are asked again once a week;
 2. compares every file with the day before; if nothing changed, it stops and publishes nothing;
 3. otherwise it traces only the changed years, recomputes the scenario variants for the current winter (older
    months are kept from the last export) and republishes the page.

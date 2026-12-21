@@ -55,6 +55,7 @@ class Job:
     src: str = ""
     dst: str = ""
     partial: list | None = None   # months that failed (the year is cached and retried on the next run)
+    since: pd.Timestamp | None = None   # refresh: only request from here on and merge into the cached file
 
     def path(self, raw: Path) -> Path:
         if self.kind == "gen":
@@ -78,8 +79,36 @@ def _year_bounds(year: int) -> tuple[pd.Timestamp, pd.Timestamp] | None:
     return start, min(end, now)
 
 
+# A refresh requests only the tail of a cached year: from the last cached quarter-hour minus this many days (ENTSO-E
+# and the TSOs still correct recent values), instead of the whole year again.
+REFRESH_LOOKBACK = pd.Timedelta(days=7)
+
+
+def _refresh_start(p: Path, year: int) -> pd.Timestamp | None:
+    """Start of the refresh window for a cached file, or None (request the whole year)."""
+    try:
+        idx = pd.read_parquet(p, columns=[]).index
+    except Exception:
+        return None
+    if len(idx) == 0:
+        return None
+    start = pd.Timestamp(f"{year}-01-01", tz="UTC")
+    return max(start, pd.DatetimeIndex(idx).tz_convert("UTC").max().floor("D") - REFRESH_LOOKBACK)
+
+
+NONE_RECHECK = pd.Timedelta(days=7)
+
+
+def _age(p: Path) -> pd.Timedelta:
+    try:
+        return pd.Timestamp.now(tz="UTC") - pd.Timestamp(p.stat().st_mtime, unit="s", tz="UTC")
+    except OSError:
+        return pd.Timedelta.max
+
+
 def plan_jobs(years: Iterable[int], raw: Path, refresh_current_year: bool | Iterable[int] = False) -> list[Job]:
-    """refresh_current_year: True = download the current year again; or a list of years to download again."""
+    """refresh_current_year: True = refresh the current year; or a list of years to refresh. A refresh of a complete
+    cached file only requests the last days (see REFRESH_LOOKBACK) and merges them in."""
     jobs: list[Job] = []
     this_year = pd.Timestamp.now(tz="UTC").year
     if refresh_current_year is True:
@@ -99,6 +128,10 @@ def plan_jobs(years: Iterable[int], raw: Path, refresh_current_year: bool | Iter
             done = (p.exists() or p.with_suffix(".none").exists()) and not p.with_suffix(".partial").exists()
             if done and y not in refresh:
                 continue
+            if done and p.exists():
+                j.since = _refresh_start(p, y)
+            elif done and _age(p.with_suffix(".none")) < NONE_RECHECK:
+                continue                 # nothing published (e.g. borders to Russia): ask again once a week only
             jobs.append(j)
     # core region first, recent years first, generation before flows
     jobs.sort(key=lambda j: (_priority((j.zone,) if j.kind != "flow" else (j.src, j.dst)), -j.year, j.kind == "flow"))
@@ -258,6 +291,10 @@ def _query_prices(client, code: str, start: pd.Timestamp, end: pd.Timestamp, job
 def _run_job(client, job: Job) -> pd.DataFrame | pd.Series | None:
     no_data = _no_data_errors()
     start, end = _year_bounds(job.year)
+    if job.since is not None:
+        start = job.since
+        if start >= end:
+            return None
     if job.kind == "price":
         s = _query_prices(client, job.zone, start, end, job)
         return None if s is None or len(s) == 0 else s.rename("eur_mwh")
@@ -368,6 +405,15 @@ def fetch(token: str, years: Iterable[int], data_dir: Path, workers: int = 4,
     def work(job: Job):
         res = _with_retry(lambda: _run_job(client, job), job)
         p = job.path(raw)
+        if job.since is not None:                    # refresh: keep the cached file, replace only its tail
+            if res is None or len(res) == 0:
+                return job, "empty"
+            if isinstance(res, pd.Series):
+                res = res.to_frame()
+            old = pd.read_parquet(p)
+            old = old[pd.DatetimeIndex(old.index).tz_convert("UTC") < job.since]
+            res = pd.concat([old, res]).sort_index()
+            res = res[~res.index.duplicated(keep="last")]
         if res is None or len(res) == 0:
             p.with_suffix(".none").write_text("no data published")
             return job, "empty"

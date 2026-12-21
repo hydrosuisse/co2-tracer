@@ -112,3 +112,40 @@ def test_whole_year_requests_are_used_when_possible(tmp_path, monkeypatch):
     assert s["failed"] == []
     assert calls["month"] == 0 and calls["year_gen"] >= 34 and calls["year_flow"] > 0
     assert (pd.read_parquet(tmp_path / "raw/flow/CH_DE_2024.parquet")["mw"] == 3.0).all()
+
+
+def test_refresh_requests_only_the_tail_and_keeps_the_rest(tmp_path, monkeypatch):
+    """The daily refresh must not download the whole year again: only the last days, merged into the cache."""
+    import entsoe
+    monkeypatch.setattr(entsoe, "EntsoePandasClient", FakeClient)
+    F.fetch("x", [2024], tmp_path, workers=2)
+    p = tmp_path / "raw/gen/CH_2024.parquet"
+    full = pd.read_parquet(p)
+    # pretend the cache ends on 30 Nov and an old value was set to 3
+    cut = pd.Timestamp("2024-12-01", tz="UTC")
+    old = full[full.index < cut].copy()
+    old.iloc[0] = 3.0
+    old.to_parquet(p)
+
+    starts = []
+
+    class Recording(FakeClient):
+        def query_generation(self, code, start, end):
+            starts.append(start)
+            return super().query_generation(code, start, end)
+
+        def query_crossborder_flows(self, a, b, start, end):
+            starts.append(start)
+            return super().query_crossborder_flows(a, b, start, end)
+
+    monkeypatch.setattr(entsoe, "EntsoePandasClient", Recording)
+    jobs = F.plan_jobs([2024], tmp_path / "raw", refresh_current_year=[2024])
+    ch_job = next(j for j in jobs if j.kind == "gen" and j.zone == "CH")
+    assert ch_job.since == pd.Timestamp("2024-11-30", tz="UTC") - F.REFRESH_LOOKBACK
+    s = F.fetch("x", [2024], tmp_path, workers=2, refresh_current_year=[2024])
+    assert s["failed"] == [], s["failed"][:3]
+    assert min(starts) >= pd.Timestamp("2024-11-01", tz="UTC")           # no request from January
+    new = pd.read_parquet(p)
+    assert new.index.max() >= pd.Timestamp("2024-12-31 23:00", tz="UTC")  # tail added
+    assert new.iloc[0, 0] == 3.0                                          # older cached values kept
+    assert not new.index.duplicated().any()
