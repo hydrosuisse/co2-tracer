@@ -12,7 +12,5 @@ __pycache__/
 data/update.log
 data/update.lock
 data/update_state.json
-co2-data.zip
 data_old/
-
-
+co2-data.zip
